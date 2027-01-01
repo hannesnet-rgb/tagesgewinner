@@ -20,6 +20,25 @@
 "002827.SZ": {
 "country": "China"
 },
+"00738U.TW": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {
+"basic_materials": 0.0933,
+"communication_services": 0.0709,
+"consumer_cyclical": 0.2551,
+"consumer_defensive": 0.0924,
+"energy": 0.008,
+"financial_services": 0.025999999,
+"healthcare": 0.1167,
+"industrials": 0.165,
+"realestate": 0.023599999,
+"technology": 0.147,
+"utilities": 0.002
+},
+"stocks": 0.0
+},
 "028670.KS": {
 "country": "South Korea"
 },
@@ -31,6 +50,238 @@
 },
 "12DA.DE": {
 "country": "United States"
+},
+"1478.T": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Astellas Pharma Inc",
+5.2
+],
+[
+"MS&AD Insurance Group Holdings Inc",
+5.2
+],
+[
+"Daiichi Life Group Inc",
+5.1
+],
+[
+"Daiichi Sankyo Co Ltd",
+5.0
+],
+[
+"Toyota Motor Corp",
+4.9
+]
+],
+"sectors": {
+"communication_services": 0.1425,
+"consumer_cyclical": 0.2727,
+"consumer_defensive": 0.059,
+"energy": 0.040700004,
+"financial_services": 0.1265,
+"healthcare": 0.1374,
+"industrials": 0.1408,
+"realestate": 0.0278,
+"technology": 0.0525
+},
+"stocks": 0.984
+},
+"1489.T": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Honda Motor Co Ltd",
+5.3
+],
+[
+"Kawasaki Kisen Kaisha Ltd",
+4.2
+],
+[
+"Takeda Pharmaceutical Co Ltd",
+3.9
+],
+[
+"Nippon Steel Corp",
+3.7
+],
+[
+"Nomura Holdings Inc",
+3.6
+]
+],
+"sectors": {
+"basic_materials": 0.1369,
+"communication_services": 0.031,
+"consumer_cyclical": 0.2612,
+"consumer_defensive": 0.027,
+"energy": 0.032899998,
+"financial_services": 0.2194,
+"healthcare": 0.090100005,
+"industrials": 0.132,
+"realestate": 0.028900001,
+"technology": 0.040799998
+},
+"stocks": 1.0
+},
+"1593.T": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Recruit Holdings Co Ltd",
+2.4
+],
+[
+"Sony Group Corp",
+2.0
+],
+[
+"ITOCHU Corp",
+1.8
+],
+[
+"Tokio Marine Holdings Inc",
+1.8
+],
+[
+"Hitachi Ltd",
+1.8
+]
+],
+"sectors": {
+"basic_materials": 0.041300002,
+"communication_services": 0.0858,
+"consumer_cyclical": 0.1349,
+"consumer_defensive": 0.0469,
+"energy": 0.012,
+"financial_services": 0.14850001,
+"healthcare": 0.0651,
+"industrials": 0.2675,
+"realestate": 0.0257,
+"technology": 0.1551,
+"utilities": 0.0172
+},
+"stocks": 1.0
+},
+"1629.T": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Mitsubishi Corp",
+25.1
+],
+[
+"Mitsui & Co Ltd",
+20.3
+],
+[
+"ITOCHU Corp",
+15.7
+],
+[
+"Marubeni Corp",
+10.2
+],
+[
+"Sumitomo Corp",
+8.2
+]
+],
+"sectors": {
+"basic_materials": 0.012,
+"consumer_cyclical": 0.026099999,
+"consumer_defensive": 0.0146,
+"energy": 0.0042,
+"healthcare": 0.026600001,
+"industrials": 0.8976,
+"technology": 0.0188
+},
+"stocks": 1.0
+},
+"1651.T": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Tokio Marine Holdings Inc",
+5.3
+],
+[
+"ITOCHU Corp",
+5.1
+],
+[
+"Takeda Pharmaceutical Co Ltd",
+4.9
+],
+[
+"Nintendo Co Ltd",
+4.6
+],
+[
+"Mitsubishi UFJ Financial Group Inc",
+4.6
+]
+],
+"sectors": {
+"basic_materials": 0.0215,
+"communication_services": 0.14739999,
+"consumer_cyclical": 0.121800005,
+"consumer_defensive": 0.0493,
+"energy": 0.0145000005,
+"financial_services": 0.3319,
+"healthcare": 0.091000006,
+"industrials": 0.19379999,
+"realestate": 0.0109,
+"technology": 0.0178
+},
+"stocks": 0.9782
+},
+"1698.T": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Japan Tobacco Inc",
+7.8
+],
+[
+"Mitsubishi UFJ Financial Group Inc",
+6.3
+],
+[
+"Toyota Motor Corp",
+6.1
+],
+[
+"Bridgestone Corp",
+5.0
+],
+[
+"Canon Inc",
+4.8
+]
+],
+"sectors": {
+"basic_materials": 0.0216,
+"communication_services": 0.0619,
+"consumer_cyclical": 0.1846,
+"consumer_defensive": 0.1488,
+"energy": 0.0388,
+"financial_services": 0.1881,
+"healthcare": 0.044899996,
+"industrials": 0.1252,
+"realestate": 0.1112,
+"technology": 0.0699,
+"utilities": 0.0050999997
+},
+"stocks": 0.9926
 },
 "1QZ.DE": {
 "country": "United States"
@@ -46,6 +297,93 @@
 },
 "2315.HK": {
 "country": "China"
+},
+"2510.T": {
+"bonds": 1.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {},
+"stocks": 0.0
+},
+"2524.T": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Mitsubishi UFJ Financial Group Inc",
+3.6
+],
+[
+"Toyota Motor Corp",
+3.0
+],
+[
+"Sony Group Corp",
+2.7
+],
+[
+"Hitachi Ltd",
+2.5
+],
+[
+"Recruit Holdings Co Ltd",
+2.4
+]
+],
+"sectors": {
+"basic_materials": 0.0431,
+"communication_services": 0.082399994,
+"consumer_cyclical": 0.1317,
+"consumer_defensive": 0.044899996,
+"energy": 0.0083,
+"financial_services": 0.18190001,
+"healthcare": 0.0618,
+"industrials": 0.2442,
+"realestate": 0.0184,
+"technology": 0.1703,
+"utilities": 0.0128999995
+},
+"stocks": 1.0
+},
+"2557.T": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Mitsubishi UFJ Financial Group Inc",
+3.6
+],
+[
+"Toyota Motor Corp",
+3.0
+],
+[
+"Sony Group Corp",
+2.7
+],
+[
+"Hitachi Ltd",
+2.5
+],
+[
+"Recruit Holdings Co Ltd",
+2.4
+]
+],
+"sectors": {
+"basic_materials": 0.0431,
+"communication_services": 0.082399994,
+"consumer_cyclical": 0.13149999,
+"consumer_defensive": 0.044899996,
+"energy": 0.0084,
+"financial_services": 0.1823,
+"healthcare": 0.0618,
+"industrials": 0.24450001,
+"realestate": 0.0184,
+"technology": 0.1698,
+"utilities": 0.0128999995
+},
+"stocks": 1.0
 },
 "2FE.DE": {
 "country": "Italy"
@@ -198,7 +536,8 @@
 "AGLT": {
 "country": "United States",
 "english": "Agility Robotics, Inc. manufactures humanoid robots and cloud-based fleet management software for industrial automation United States. The company produces Digit, a humanoid robot designed for warehouse and industrial environments to automate repetitive material handling tasks.",
-"industry": "Computer Hardware"
+"industry": "Computer Hardware",
+"wikipedia": null
 },
 "AHLA.DE": {
 "country": "China"
@@ -258,6 +597,23 @@
 "BHP.L": {
 "country": "Australia"
 },
+"BNO": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {},
+"stocks": 0.0
+},
+"BRES.PA": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {
+"basic_materials": 0.95449996,
+"industrials": 0.045500003
+},
+"stocks": 1.0
+},
 "BSL.DE": {
 "country": "Germany"
 },
@@ -266,6 +622,25 @@
 },
 "BWLPG.OL": {
 "country": "Singapore"
+},
+"C024.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {
+"basic_materials": 0.1037,
+"communication_services": 0.0119,
+"consumer_cyclical": 0.048299998,
+"consumer_defensive": 0.081499994,
+"energy": 0.0363,
+"financial_services": 0.22309999,
+"healthcare": 0.0484,
+"industrials": 0.1306,
+"realestate": 0.0045,
+"technology": 0.27290002,
+"utilities": 0.038599998
+},
+"stocks": 1.0
 },
 "CAPT.OL": {
 "country": "Greece"
@@ -301,8 +676,95 @@
 "aboutUrl": "https://de.wikipedia.org/wiki/CMB.TECH"
 }
 },
+"CMDY": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {
+"communication_services": 1.0
+},
+"stocks": 0.0
+},
+"COMT": {
+"bonds": 0.0542,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {
+"financial_services": 1.0
+},
+"stocks": 0.0
+},
+"COMU.L": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {},
+"stocks": 0.0
+},
 "CON.DE": {
 "country": "Germany"
+},
+"COPX": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Boliden AB",
+5.4
+],
+[
+"BHP Group Ltd",
+5.4
+],
+[
+"Teck Resources Ltd",
+5.2
+],
+[
+"Anglo American PLC",
+5.0
+],
+[
+"Hudbay Minerals Inc",
+4.9
+]
+],
+"sectors": {
+"basic_materials": 0.9788,
+"industrials": 0.0212
+},
+"stocks": 1.0001999
+},
+"COPX.L": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Boliden AB",
+5.4
+],
+[
+"BHP Group Ltd",
+5.4
+],
+[
+"Teck Resources Ltd",
+5.2
+],
+[
+"Anglo American PLC",
+5.0
+],
+[
+"Hudbay Minerals Inc",
+4.9
+]
+],
+"sectors": {
+"basic_materials": 0.97900003,
+"industrials": 0.021
+},
+"stocks": 0.9993
 },
 "CSG.AS": {
 "country": "Czech Republic"
@@ -320,6 +782,110 @@
 },
 "DBK.DE": {
 "country": "Germany"
+},
+"DBX5.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Taiwan Semiconductor Manufacturing Co Ltd",
+31.4
+],
+[
+"MediaTek Inc",
+8.1
+],
+[
+"Hon Hai Precision Industry Co Ltd",
+4.3
+],
+[
+"Delta Electronics Inc",
+3.7
+],
+[
+"ASE Technology Holding Co Ltd",
+3.2
+]
+],
+"sectors": {
+"basic_materials": 0.0107,
+"communication_services": 0.0116,
+"consumer_cyclical": 0.013300001,
+"consumer_defensive": 0.0072000003,
+"financial_services": 0.141,
+"healthcare": 0.0058,
+"industrials": 0.0145000005,
+"technology": 0.79580003
+},
+"stocks": 0.9978
+},
+"DEAM.SW": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Deutsche Lufthansa AG",
+5.9
+],
+[
+"Talanx AG",
+5.7
+],
+[
+"Sartorius AG",
+5.1
+],
+[
+"Knorr-Bremse AG Bearer Shares",
+4.4
+],
+[
+"thyssenkrupp AG",
+3.8
+]
+],
+"sectors": {
+"basic_materials": 0.0956,
+"communication_services": 0.076799996,
+"consumer_cyclical": 0.2133,
+"financial_services": 0.0858,
+"healthcare": 0.0508,
+"industrials": 0.3155,
+"realestate": 0.053000003,
+"technology": 0.1094
+},
+"stocks": 0.9992
+},
+"DRAM.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Seagate Technology Holdings PLC",
+11.0
+],
+[
+"Western Digital Corp",
+11.0
+],
+[
+"Kioxia Holdings Corp",
+10.8
+],
+[
+"SK hynix Inc",
+10.5
+],
+[
+"Samsung Electronics Co Ltd",
+9.8
+]
+],
+"sectors": {
+"technology": 1.0
+},
+"stocks": 0.9947
 },
 "DRW8.DE": {
 "country": "Germany",
@@ -344,7 +910,13 @@
 "FCX": {
 "country": "United States",
 "english": "Freeport-McMoRan Inc. engages in the mining of mineral properties in North America, South America, and Indonesia. The company primarily explores for copper, gold, molybdenum, silver, and other metals.",
-"industry": "Copper"
+"industry": "Copper",
+"wikipedia": {
+"about": "Freeport-McMoRan Inc. ist ein US-amerikanisches Unternehmen der Bergbauindustrie. Der Firmensitz befindet sich in Phoenix. Die Freeport-Aktie wird seit 1988 an der New Yorker Börse gehandelt und ist im Aktienindex S&P 500 gelistet.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Freeport-McMoRan"
+}
 },
 "FIA1S.HE": {
 "country": "Finland"
@@ -352,10 +924,56 @@
 "FOO.DE": {
 "country": "United States"
 },
+"FPXS.L": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Commonwealth Bank of Australia",
+9.6
+],
+[
+"BHP Group Ltd",
+8.3
+],
+[
+"DBS Group Holdings Ltd",
+5.6
+],
+[
+"AIA Group Ltd",
+5.3
+],
+[
+"Oversea-Chinese Banking Corp Ltd",
+3.9
+]
+],
+"sectors": {
+"basic_materials": 0.1271,
+"communication_services": 0.028900001,
+"consumer_cyclical": 0.064899996,
+"consumer_defensive": 0.026800001,
+"energy": 0.04,
+"financial_services": 0.4712,
+"healthcare": 0.0512,
+"industrials": 0.084300004,
+"realestate": 0.0795,
+"technology": 0.0075,
+"utilities": 0.0186
+},
+"stocks": 0.9958
+},
 "FRO.OL": {
 "country": "Cyprus",
 "english": "Frontline plc, a shipping company, engages in the ownership and operation of oil and product tankers worldwide. The company owns and operates oil and product tankers, such as very large crude carriers (VLCCs), Suezmax tankers, and LR2/Aframax tankers.",
-"industry": "Oil & Gas Midstream"
+"industry": "Oil & Gas Midstream",
+"wikipedia": {
+"about": "Frontline PLC. ist ein norwegisches Unternehmen mit Sitz in Limassol, Zypern. Hauptgeschäft ist der Transport von Erdöl. 48 Prozent des Unternehmens werden von John Fredriksen über dessen Holdingunternehmen Hemen Holding Ltd. gehalten. Fredriksen fungiert als Präsident des Unternehmens.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Frontline"
+}
 },
 "GCP.DE": {
 "country": "United States"
@@ -363,7 +981,41 @@
 "GCT": {
 "country": "United States",
 "english": "GigaCloud Technology Inc. provides end-to-end B2B ecommerce solutions for large parcel merchandise in the United States and internationally. The company offers GigaCloud Marketplace that integrates product discovery to payments and logistics tools into one easy-to-use platform.",
-"industry": "Software - Infrastructure"
+"industry": "Software - Infrastructure",
+"wikipedia": null
+},
+"GDIG.L": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"BHP Group Ltd",
+9.5
+],
+[
+"Newmont Corp",
+6.3
+],
+[
+"Agnico Eagle Mines Ltd",
+4.9
+],
+[
+"Rio Tinto PLC",
+4.7
+],
+[
+"Freeport-McMoRan Inc",
+4.1
+]
+],
+"sectors": {
+"basic_materials": 0.94839996,
+"energy": 0.0421,
+"industrials": 0.005,
+"technology": 0.0046
+},
+"stocks": 0.9959
 },
 "GFT.DE": {
 "country": "Germany"
@@ -382,10 +1034,18 @@
 "aboutUrl": "https://de.wikipedia.org/wiki/Glencore"
 }
 },
+"GSG": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {},
+"stocks": 0.0
+},
 "GVR.IR": {
 "country": "Ireland",
 "english": "Glenveagh Properties PLC, together with its subsidiaries, engages in the construction and sale of houses and apartments for private buyers, local authorities, and the private rental sector in Ireland. It operates through Homebuilding and Partnerships segments.",
-"industry": "Residential Construction"
+"industry": "Residential Construction",
+"wikipedia": null
 },
 "H7B.DE": {
 "country": "United States"
@@ -396,7 +1056,8 @@
 "HBM": {
 "country": "Canada",
 "english": "Hudbay Minerals Inc., a diversified mining company, focuses on the exploration, development, operation, and optimization of properties in North and South America. It primarily explores for copper concentrates containing copper, gold, zinc, molybdenum concentrates, and silver.",
-"industry": "Copper"
+"industry": "Copper",
+"wikipedia": null
 },
 "HBR.L": {
 "country": "United Kingdom"
@@ -406,6 +1067,46 @@
 },
 "IBM.DE": {
 "country": "United States"
+},
+"ICGA.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Tencent Holdings Ltd",
+12.7
+],
+[
+"Alibaba Group Holding Ltd",
+8.9
+],
+[
+"China Construction Bank Corp",
+4.9
+],
+[
+"Industrial And Commercial Bank Of China Ltd",
+2.9
+],
+[
+"Xiaomi Corp",
+2.6
+]
+],
+"sectors": {
+"basic_materials": 0.045900002,
+"communication_services": 0.1675,
+"consumer_cyclical": 0.2297,
+"consumer_defensive": 0.0332,
+"energy": 0.0398,
+"financial_services": 0.2301,
+"healthcare": 0.066300005,
+"industrials": 0.0479,
+"realestate": 0.0149,
+"technology": 0.1066,
+"utilities": 0.0182
+},
+"stocks": 1.0005001
 },
 "INL.DE": {
 "country": "United States"
@@ -436,6 +1137,38 @@
 "KTN.DE": {
 "country": "Austria"
 },
+"L0CK.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Zscaler Inc",
+4.3
+],
+[
+"Okta Inc",
+3.7
+],
+[
+"Rubrik Inc",
+3.4
+],
+[
+"Palo Alto Networks Inc",
+3.2
+],
+[
+"CrowdStrike Holdings Inc",
+3.0
+]
+],
+"sectors": {
+"industrials": 0.1121,
+"realestate": 0.0454,
+"technology": 0.84239995
+},
+"stocks": 0.9976
+},
 "LAND.SW": {
 "country": "Switzerland"
 },
@@ -456,6 +1189,37 @@
 },
 "MIGA.DE": {
 "country": "United States"
+},
+"MINE.L": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Anglo American PLC",
+8.8
+],
+[
+"BHP Group Ltd",
+8.7
+],
+[
+"Grupo Mexico SAB de CV",
+8.5
+],
+[
+"Freeport-McMoRan Inc",
+7.6
+],
+[
+"Teck Resources Ltd",
+7.4
+]
+],
+"sectors": {
+"basic_materials": 0.994,
+"industrials": 0.006
+},
+"stocks": 0.9971
 },
 "MS51.DE": {
 "country": "United States"
@@ -484,6 +1248,47 @@
 "PAH3.DE": {
 "country": "Germany"
 },
+"PDBC": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {},
+"stocks": 0.0
+},
+"PICK": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"BHP Group Ltd",
+14.2
+],
+[
+"Rio Tinto PLC",
+6.2
+],
+[
+"Freeport-McMoRan Inc",
+5.5
+],
+[
+"Nucor Corp",
+4.3
+],
+[
+"Glencore PLC",
+4.3
+]
+],
+"sectors": {
+"basic_materials": 0.97199994,
+"energy": 0.0005,
+"financial_services": 0.00059999997,
+"industrials": 0.0208,
+"technology": 0.0062
+},
+"stocks": 0.9972
+},
 "PTEC.L": {
 "country": "United Kingdom"
 },
@@ -492,6 +1297,37 @@
 },
 "QCI.DE": {
 "country": "United States"
+},
+"RCRS.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Zscaler Inc",
+6.4
+],
+[
+"Qualys Inc",
+6.1
+],
+[
+"Rapid7 Inc",
+6.1
+],
+[
+"Okta Inc",
+5.8
+],
+[
+"Tenable Holdings Inc",
+5.2
+]
+],
+"sectors": {
+"communication_services": 0.0139,
+"technology": 0.9861
+},
+"stocks": 0.9973
 },
 "REP.MC": {
 "country": "Spain"
@@ -515,6 +1351,13 @@
 "english": "Southern Copper Corporation engages in mining, exploring, smelting, and refining copper and other minerals in Mexico, the United States, Peru, Brazil, Chile, and Other American countries.",
 "industry": "Copper"
 },
+"SDCI": {
+"bonds": 0.0286,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {},
+"stocks": 0.0
+},
 "SENSO.HE": {
 "country": "Finland"
 },
@@ -536,7 +1379,15 @@
 "SLS": {
 "country": "United States",
 "english": "SELLAS Life Sciences Group, Inc., a late-stage clinical biopharmaceutical company, focuses on the development of novel therapeutics for various cancer indications in the United States.",
-"industry": "Biotechnology"
+"industry": "Biotechnology",
+"wikipedia": null
+},
+"SLV": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {},
+"stocks": 0.0
 },
 "SOH1.DE": {
 "country": "France"
@@ -572,7 +1423,8 @@
 "TGB": {
 "country": "Canada",
 "english": "Trekor Metals Limited, a mining company, acquires and develops mineral properties. It explores for copper, molybdenum, gold, niobium, and silver deposits. The company's principal assets consist of 100% owned the Gibraltar mine located in south-central British Columbia; and the Florence Copper project in Arizona.",
-"industry": "Copper"
+"industry": "Copper",
+"wikipedia": null
 },
 "TKE.DE": {
 "country": "United States"
@@ -589,6 +1441,91 @@
 "TRMD-A.CO": {
 "country": "United Kingdom"
 },
+"UETC.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"China Construction Bank Corp",
+6.5
+],
+[
+"Industrial And Commercial Bank Of China Ltd",
+4.6
+],
+[
+"Tencent Holdings Ltd",
+4.4
+],
+[
+"Alibaba Group Holding Ltd",
+3.8
+],
+[
+"Bank Of China Ltd",
+3.7
+]
+],
+"sectors": {
+"basic_materials": 0.0177,
+"communication_services": 0.09770001,
+"consumer_cyclical": 0.213,
+"consumer_defensive": 0.040599998,
+"energy": 0.0278,
+"financial_services": 0.3382,
+"healthcare": 0.0943,
+"industrials": 0.0456,
+"realestate": 0.0179,
+"technology": 0.0937,
+"utilities": 0.0134000005
+},
+"stocks": 1.0035
+},
+"UIMT.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Sony Group Corp",
+6.1
+],
+[
+"Tokio Marine Holdings Inc",
+5.7
+],
+[
+"Recruit Holdings Co Ltd",
+5.5
+],
+[
+"Hitachi Ltd",
+5.3
+],
+[
+"AIA Group Ltd",
+5.2
+]
+],
+"sectors": {
+"basic_materials": 0.0442,
+"communication_services": 0.1082,
+"consumer_cyclical": 0.0723,
+"consumer_defensive": 0.039100002,
+"financial_services": 0.28079998,
+"healthcare": 0.0523,
+"industrials": 0.1609,
+"realestate": 0.0361,
+"technology": 0.2061
+},
+"stocks": 0.9915
+},
+"USO": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [],
+"sectors": {},
+"stocks": 0.0
+},
 "VALT.L": {
 "country": "South Africa"
 },
@@ -598,8 +1535,100 @@
 "VOW.DE": {
 "country": "Germany"
 },
+"W1TB.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Palo Alto Networks Inc",
+8.2
+],
+[
+"CrowdStrike Holdings Inc",
+7.2
+],
+[
+"Zscaler Inc",
+7.1
+],
+[
+"Netskope Inc",
+6.7
+],
+[
+"Fortinet Inc",
+6.0
+]
+],
+"sectors": {
+"technology": 1.0
+},
+"stocks": 0.9937
+},
 "WAF.DE": {
 "country": "Germany"
+},
+"WCLD.MI": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Netskope Inc",
+3.0
+],
+[
+"Okta Inc",
+2.4
+],
+[
+"Braze Inc",
+2.3
+],
+[
+"Zscaler Inc",
+2.2
+],
+[
+"Tenable Holdings Inc",
+2.2
+]
+],
+"sectors": {
+"healthcare": 0.032899998,
+"technology": 0.96709996
+},
+"stocks": 0.9999
+},
+"WTEJ.DE": {
+"bonds": 0.0,
+"date": "2027-01-01",
+"holdings": [
+[
+"Netskope Inc",
+3.0
+],
+[
+"Okta Inc",
+2.4
+],
+[
+"Braze Inc",
+2.3
+],
+[
+"Zscaler Inc",
+2.2
+],
+[
+"Tenable Holdings Inc",
+2.2
+]
+],
+"sectors": {
+"healthcare": 0.032899998,
+"technology": 0.96709996
+},
+"stocks": 0.9999
 },
 "YSN.DE": {
 "country": "Germany",
