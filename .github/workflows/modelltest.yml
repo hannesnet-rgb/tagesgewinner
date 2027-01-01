@@ -1,0 +1,12 @@
+name: Modelltest
+on: {push: {branches: [claude/modelltest]}}
+permissions: {models: read, contents: read}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    env: {T: "${{ github.token }}"}
+    steps:
+      - run: |
+          nproc; free -g | head -2
+          curl -sS -m 20 -i https://models.github.ai/catalog/models -H "Authorization: Bearer $T" | head -c 900; echo
+          curl -sS -m 40 -i https://models.github.ai/inference/chat/completions -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"model":"openai/gpt-4.1","messages":[{"role":"user","content":"Sag Hallo"}]}' | head -c 1800
