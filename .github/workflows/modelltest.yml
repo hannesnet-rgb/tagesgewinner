@@ -1,12 +1,22 @@
 name: Modelltest
 on: {push: {branches: [claude/modelltest]}}
-permissions: {models: read, contents: read}
+permissions: {contents: read}
 jobs:
   t:
     runs-on: ubuntu-latest
-    env: {T: "${{ github.token }}"}
+    timeout-minutes: 12
+    strategy: {fail-fast: false, matrix: {model: ["gemma3:4b", "gemma3:12b", "gemma4:e4b"]}}
+    env: {SHORTEN_MODEL: "${{ matrix.model }}"}
     steps:
+      - uses: actions/checkout@v7
       - run: |
-          nproc; free -g | head -2
-          curl -sS -m 20 -i https://models.github.ai/catalog/models -H "Authorization: Bearer $T" | head -c 900; echo
-          curl -sS -m 40 -i https://models.github.ai/inference/chat/completions -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"model":"openai/gpt-4.1","messages":[{"role":"user","content":"Sag Hallo"}]}' | head -c 1800
+          pip install -q requests yfinance 2>&1 | tail -1
+          date; curl -fsSL https://ollama.com/install.sh | sh >/dev/null 2>&1; ollama --version; date
+          ollama pull $SHORTEN_MODEL 2>&1 | tail -1; date
+          cat > t.py <<'P'
+          import sys,json,time; sys.path.insert(0,'scripts'); import shorten
+          c=json.load(open('scripts/company_cache.json'))
+          for k in '300017.SZ 300115.SZ 300369.SZ 450080.KS AAL.L ADN1.DE AGLT CHG.DE DBAN.DE GCT IOND SHA0.DE SLS STM.DE TECK YUBICO.ST'.split():
+              t=time.time(); a=shorten.ask(shorten.source_of(c[k])['about']); print('>>',k,round(time.time()-t,1),shorten.acceptable(a),a,flush=True)
+          P
+          python t.py
