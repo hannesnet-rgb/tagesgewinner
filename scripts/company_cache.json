@@ -391,36 +391,42 @@
 "300017.SZ": {
 "country": "China",
 "english": "Wangsu Science & Technology Co.,Ltd. provides edge intelligence and security services worldwide.",
+"german": "Wangsu Science & Technology Co., Ltd. bietet weltweit Edge-Intelligence- und Sicherheitsdienstleistungen an.",
 "industry": "Software - Infrastructure",
 "wikipedia": null
 },
 "300115.SZ": {
 "country": "China",
 "english": "Shenzhen Everwin Precision Technology Co., Ltd. development, production, and sale of electronic connectors and smart electronic products in China and internationally.",
+"german": "Shenzhen Everwin Precision Technology Co., Ltd. Entwicklung, Produktion und Vertrieb von elektronischen Steckverbindern und intelligenten elektronischen Produkten in China und international.",
 "industry": "Electronic Components",
 "wikipedia": null
 },
 "300369.SZ": {
 "country": "China",
 "english": "NSFOCUS Technologies Group Co., Ltd., together with its subsidiaries, provides Internet and application security services in China and internationally. The company offers holistic, carrier-grade, and hybrid distributed denial of service (DDoS); and web security solutions.",
+"german": "NSFOCUS Technologies Group Co., Ltd. bietet Internet- und Anwendungssicherheitsdienste in China und international an. Das Unternehmen bietet ganzheitliche, Carrier-Grade und Hybrid Distributed Denial of Service (DDoS) und Web Security-Lösungen.",
 "industry": "Software - Infrastructure",
 "wikipedia": null
 },
 "300454.SZ": {
 "country": "China",
 "english": "Sangfor Technologies Inc. provides IT infrastructure, cloud computing, and network security solutions in China and internationally.",
+"german": "Sangfor Technologies Inc. bietet IT-Infrastruktur, Cloud Computing und Netzwerksicherheitslösungen in China und international.",
 "industry": "Software - Infrastructure",
 "wikipedia": null
 },
 "300768.SZ": {
 "country": "China",
 "english": "Hangzhou DPtech Technologies Co.,Ltd., together with its subsidiary, engages in the development and sale of network and information security software in China, Hong Kong, and internationally.",
+"german": "Hangzhou DPtech Technologies Co.,Ltd. ist in der Entwicklung und dem Vertrieb von Netzwerk- und Informationssicherheitssoftware in China, Hongkong und international tätig.",
 "industry": "Software - Infrastructure",
 "wikipedia": null
 },
 "301165.SZ": {
 "country": "China",
 "english": "Ruijie Networks Co., Ltd. engages in the design, research, and sale of network equipment, network security products, and cloud desktop solutions in China and internationally.",
+"german": "Ruijie Networks Co., Ltd. ist im Design, der Forschung und dem Vertrieb von Netzwerkausrüstungen, Netzwerksicherheitsprodukten und Cloud-Desktop-Lösungen in China und international tätig.",
 "industry": "Communication Equipment",
 "wikipedia": null
 },
@@ -445,6 +451,7 @@
 "450080.KS": {
 "country": "South Korea",
 "english": "Ecopro Materials Co., Ltd., together with its subsidiaries, produces precursor materials for nickel-based anode materials for secondary batteries in South Korea. Its products are used in power tools, electric vehicles, e-bikes, V/C, drones, and electric energy storage systems.",
+"german": "Ecopro Materials Co., Ltd. produziert Ausgangsmaterialien für Nickel-basierte Anodenmaterialien für Sekundärbatterien in Südkorea. Seine Produkte werden in Elektrowerkzeugen, Elektrofahrzeugen, E-Bikes, V/C, Drohnen und elektrischen Energiespeichern eingesetzt.",
 "industry": "Electrical Equipment & Parts",
 "wikipedia": null
 },
@@ -481,18 +488,21 @@
 "688561.SS": {
 "country": "China",
 "english": "Qi An Xin Technology Group Inc., a cybersecurity company, provides cybersecurity products and services for government and enterprises in China and internationally.",
+"german": "Qi An Xin Technology Group Inc., ein Cybersecurity-Unternehmen, bietet Produkte und Dienstleistungen für Behörden und Unternehmen in China und international.",
 "industry": "Software - Infrastructure",
 "wikipedia": null
 },
 "688692.SS": {
 "country": "China",
 "english": "Wuhan Dameng Database Company Limited provides database product development services in China.",
+"german": "Wuhan Dameng Database Company Limited bietet Datenbank-Produktentwicklungsdienstleistungen in China an.",
 "industry": "Software - Application",
 "wikipedia": null
 },
 "688777.SS": {
 "country": "China",
 "english": "Supcon Technology Co.,Ltd provides industrial automation and intelligent manufacturing solutions in China, Asia-Pacific, the Middle East, Africa, Europe, and internationally.",
+"german": "Supcon Technology Co., Ltd bietet industrielle Automatisierung und intelligente Fertigungslösungen in China, Asien-Pazifik, dem Nahen Osten, Afrika, Europa und international.",
 "industry": "Electrical Equipment & Parts",
 "wikipedia": null
 },
@@ -536,6 +546,7 @@
 "AGLT": {
 "country": "United States",
 "english": "Agility Robotics, Inc. manufactures humanoid robots and cloud-based fleet management software for industrial automation United States. The company produces Digit, a humanoid robot designed for warehouse and industrial environments to automate repetitive material handling tasks.",
+"german": "Agility Robotics, Inc. produziert humanoide Roboter und cloudbasierte Flottenmanagement-Software für die industrielle Automatisierung USA. Das Unternehmen produziert Digit, einen humanoiden Roboter, der für Lager- und Industrieumgebungen entwickelt wurde, um sich wiederholende Materialbearbeitungsaufgaben zu automatisieren.",
 "industry": "Computer Hardware",
 "wikipedia": null
 },
@@ -591,6 +602,7 @@
 "ATYM.L": {
 "country": "Spain",
 "english": "Atalaya Mining Copper, S.A., together with its subsidiaries, engages in the mineral exploration and development in Spain. The company's flagship property is the Proyecto Riotinto, an open-pit copper mine located in the Andalusia region of Spain. It explores for copper concentrates, silver by-products, and gold.",
+"german": "Atalaya Mining Copper, S.A. ist in der Mineralexploration und -erschließung in Spanien tätig. Das Flaggschiff des Unternehmens ist die Kupfermine Proyecto Riotinto, die sich in der spanischen Region Andalusien befindet. Es erforscht Kupferkonzentrate, Silber-Nebenprodukte und Gold.",
 "industry": "Copper",
 "wikipedia": null
 },
@@ -657,6 +669,7 @@
 "CHG.DE": {
 "country": "Germany",
 "english": "CHAPTERS Group AG, together with its subsidiaries, provides various software solutions. It also provides electronic gate and door systems, as well as barriers, fire, and smoke protection systems, as well as engages in the field of refrigeration and air conditioning technology, and air purification.",
+"german": "Die KAPITELS Group AG bietet verschiedene Softwarelösungen an. Es bietet auch elektronische Tor- und Türsysteme sowie Barrieren, Feuer- und Rauchschutzsysteme sowie ist im Bereich der Kälte- und Klimatechnik sowie der Luftreinigung tätig.",
 "industry": "Software - Application",
 "wikipedia": null
 },
@@ -982,6 +995,7 @@
 "GCT": {
 "country": "United States",
 "english": "GigaCloud Technology Inc. provides end-to-end B2B ecommerce solutions for large parcel merchandise in the United States and internationally. The company offers GigaCloud Marketplace that integrates product discovery to payments and logistics tools into one easy-to-use platform.",
+"german": "GigaCloud Technology Inc. bietet End-to-End-B2B-E-Commerce-Lösungen für große Paketwaren in den USA und international. Das Unternehmen bietet GigaCloud Marketplace an, der die Produktentdeckung in Zahlungen und Logistiktools in eine einfach zu bedienende Plattform integriert.",
 "industry": "Software - Infrastructure",
 "wikipedia": null
 },
@@ -1045,6 +1059,7 @@
 "GVR.IR": {
 "country": "Ireland",
 "english": "Glenveagh Properties PLC, together with its subsidiaries, engages in the construction and sale of houses and apartments for private buyers, local authorities, and the private rental sector in Ireland. It operates through Homebuilding and Partnerships segments.",
+"german": "Glenveagh Properties PLC ist im Bau und Verkauf von Häusern und Wohnungen für private Käufer, lokale Behörden und die private Vermietung in Irland tätig. Es arbeitet über die Segmente Homebuilding und Partnerships.",
 "industry": "Residential Construction",
 "wikipedia": null
 },
@@ -1057,6 +1072,7 @@
 "HBM": {
 "country": "Canada",
 "english": "Hudbay Minerals Inc., a diversified mining company, focuses on the exploration, development, operation, and optimization of properties in North and South America. It primarily explores for copper concentrates containing copper, gold, zinc, molybdenum concentrates, and silver.",
+"german": "Hudbay Minerals Inc., ein diversifiziertes Bergbauunternehmen, konzentriert sich auf die Exploration, Erschließung, den Betrieb und die Optimierung von Konzessionsgebieten in Nord- und Südamerika. Es erforscht hauptsächlich Kupferkonzentrate, die Kupfer, Gold, Zink, Molybdänkonzentrate und Silber enthalten.",
 "industry": "Copper",
 "wikipedia": null
 },
@@ -1118,12 +1134,14 @@
 "IOND": {
 "country": "United States",
 "english": "Ionic Digital Inc. operates as a digital infrastructure solutions and cryptocurrency mining company. It leases digital infrastructure assets to hyperscalers, enterprise customers, and other businesses for high-performance computing and artificial intelligence cloud infrastructure.",
+"german": "Ionic Digital Inc. ist als digitale Infrastrukturlösungen und Kryptowährungs-Mining-Unternehmen tätig. Es vermietet digitale Infrastrukturanlagen an Hyperskalierer, Unternehmenskunden und andere Unternehmen für Hochleistungs-Computing- und künstliche Intelligenz-Cloud-Infrastrukturen.",
 "industry": "Capital Markets",
 "wikipedia": null
 },
 "IQMX.HE": {
 "country": "Finland",
 "english": "IQM Quantum Computers Oyj builds and delivers quantum computers.",
+"german": "IQM Quantum Computer Oyj baut und liefert Quantencomputer.",
 "industry": "Computer Hardware",
 "wikipedia": null
 },
@@ -1238,6 +1256,7 @@
 "OET.OL": {
 "country": "Greece",
 "english": "Okeanis Eco Tankers Corp., a shipping company, owns and operates tanker vessels worldwide. It operates a fleet of 16 tanker vessels comprising eight modern Suezmax tankers and eight modern VLCC tankers focusing on the transportation of crude oil. The company was incorporated in 2018 and is based in Neo Faliro, Greece.",
+"german": "Okeanis Eco Tankers Corp., eine Reederei, besitzt und betreibt Tankschiffe weltweit. Es betreibt eine Flotte von 16 Tankschiffen, bestehend aus acht modernen Suezmax-Tankschiffen und acht modernen VLCC-Tankschiffen, die sich auf den Transport von Rohöl konzentrieren. Das Unternehmen wurde 2018 gegründet und hat seinen Sitz in Neo Faliro, Griechenland.",
 "industry": "Marine Shipping",
 "wikipedia": null
 },
@@ -1384,6 +1403,7 @@
 "SHA0.DE": {
 "country": "Germany",
 "english": "Schaeffler AG, together with its subsidiaries, develops, manufactures, and sells components and systems for industrial applications in Europe, the Americas, China, and the Asia Pacific. It operates through E-Mobility, Powertrain and Chassis, Vehicle Lifetime Solutions, Bearings & Industrial Solutions divisions.",
+"german": "Die Schaeffler AG entwickelt, produziert und vertreibt Komponenten und Systeme für industrielle Anwendungen in Europa, Amerika, China und Asien-Pazifik. Es arbeitet über E-Mobility, Powertrain und Chassis, Vehicle Lifetime Solutions, Bearings & Industrial Solutions Divisions.",
 "industry": "Auto Parts",
 "wikipedia": null
 },
@@ -1393,6 +1413,7 @@
 "SLS": {
 "country": "United States",
 "english": "SELLAS Life Sciences Group, Inc., a late-stage clinical biopharmaceutical company, focuses on the development of novel therapeutics for various cancer indications in the United States.",
+"german": "Die SELLAS Life Sciences Group, Inc., ein klinisches biopharmazeutisches Unternehmen im späten Stadium, konzentriert sich auf die Entwicklung neuartiger Therapeutika für verschiedene Krebsindikationen in den USA.",
 "industry": "Biotechnology",
 "wikipedia": null
 },
@@ -1409,6 +1430,7 @@
 "STM.DE": {
 "country": "Germany",
 "english": "Stabilus SE, together with its subsidiaries, engages in the development, production, and distribution of gas springs, dampers, electromechanical damper opening systems, vibration isolation products, and industrial components in Germany, other European countries, the Middle East, Africa, North America, South America, the Asia-Pacific, and internationally.",
+"german": "Stabilus SE ist in der Entwicklung, Herstellung und dem Vertrieb von Gasfedern, Dämpfern, elektromechanischen Dämpferöffnungssystemen, Schwingungsisolationsprodukten und industriellen Komponenten in Deutschland, anderen europäischen Ländern, dem Nahen Osten, Afrika, Nordamerika, Südamerika, dem Asien-Pazifik und international tätig.",
 "industry": "Specialty Industrial Machinery",
 "wikipedia": null
 },
@@ -1443,6 +1465,7 @@
 "TGB": {
 "country": "Canada",
 "english": "Trekor Metals Limited, a mining company, acquires and develops mineral properties. It explores for copper, molybdenum, gold, niobium, and silver deposits. The company's principal assets consist of 100% owned the Gibraltar mine located in south-central British Columbia; and the Florence Copper project in Arizona.",
+"german": "Trekor Metals Limited, ein Bergbauunternehmen, erwirbt und entwickelt Mineralkonzessionsgebiete. Es erforscht Kupfer, Molybdän, Gold, Niob und Silbervorkommen. Die Hauptaktiva des Unternehmens bestehen zu 100 % aus der Gibraltar-Mine in Süd-Zentral-British Columbia und dem Projekt Florence Copper in Arizona.",
 "industry": "Copper",
 "wikipedia": null
 },
@@ -1455,6 +1478,7 @@
 "TMV.DE": {
 "country": "Germany",
 "english": "TeamViewer SE, together with its subsidiaries, provides remote connectivity solutions worldwide.",
+"german": "TeamViewer SE bietet weltweit Remote Connectivity-Lösungen an.",
 "industry": "Software - Application",
 "wikipedia": null
 },
@@ -1664,6 +1688,7 @@
 "YUBICO.ST": {
 "country": "Sweden",
 "english": "Yubico AB (publ) provides authentication solutions for use in computers, networks, and online services. It provides YubiKey 5, YubiKey 5 FIPS, YubiKey Bio, and security key series hardware products.",
+"german": "Yubico AB (publ) bietet Authentifizierungslösungen für den Einsatz in Computern, Netzwerken und Online-Diensten. Es bietet YubiKey 5, YubiKey 5 FIPS, YubiKey Bio und Sicherheitsschlüssel-Hardware-Produkte.",
 "industry": "Software - Infrastructure",
 "wikipedia": null
 }
