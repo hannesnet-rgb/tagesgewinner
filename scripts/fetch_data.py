@@ -32,9 +32,11 @@ from zoneinfo import ZoneInfo
 import yfinance as yf
 from yfinance.data import YfData
 
+from industries import describe_industry, german_country
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "app" / "data"
-COUNTRY_CACHE = ROOT / "scripts" / "country_cache.json"
+COMPANY_CACHE = ROOT / "scripts" / "company_cache.json"
 
 # ---------------------------------------------------------------------------
 # Einstellungen
@@ -428,30 +430,89 @@ def only_latest_day(quotes: list[dict], now: datetime) -> list[dict]:
             if q["day"] == newest[q["exchange"]] and q["day"] >= oldest]
 
 
-class CountryLookup:
-    """Firmensitz je Symbol. Der Zwischenspeicher im Repo spart Anfragen."""
+WIKIPEDIA_URL = "https://de.wikipedia.org/w/api.php"
+ABOUT_MAX = 320  # Zeichen
+COMPANY_SENTENCE = re.compile(
+    r"unternehmen|konzern|hersteller|anbieter|gesellschaft|bank\b|versicher|betreiber|händler"
+    r"|produzent|reederei|holding|dienstleister|zulieferer|verlag|brauerei|versorger|entwickler",
+    re.IGNORECASE)
 
-    def __init__(self, path: Path = COUNTRY_CACHE):
+
+def wikipedia_about(name: str) -> dict | None:
+    """Einleitung des deutschen Wikipedia-Artikels. None, wenn keiner sicher passt."""
+    query = urllib.parse.urlencode({
+        "action": "query", "format": "json", "generator": "search", "gsrsearch": name,
+        "gsrlimit": 5, "prop": "extracts|info", "inprop": "url", "exintro": 1,
+        "explaintext": 1, "exlimit": "max"})
+    pages = json.loads(download(f"{WIKIPEDIA_URL}?{query}")).get("query", {}).get("pages", {})
+    wanted = company_key(name)
+    for page in sorted(pages.values(), key=lambda p: p.get("index", 99)):
+        title = company_key(page["title"])
+        # Lieber kein Text als einer zur falschen Firma: Der Titel muss passen, und
+        # schon die ersten beiden Sätze müssen von einem Unternehmen handeln.
+        if title != wanted and not (len(title) >= 5 and wanted.startswith(title + " ")):
+            continue
+        text = page.get("extract") or ""
+        while (cleaned := re.sub(r"\s*\([^()]*\)", "", text)) != text:
+            text = cleaned
+        about = shorten(text, "", ABOUT_MAX)
+        if about and COMPANY_SENTENCE.search(" ".join(SENTENCE_END.split(about)[:2])):
+            return {"about": about, "aboutSource": "Wikipedia", "aboutUrl": page["fullurl"],
+                    "aboutLang": "de"}
+    return None
+
+
+class CompanyLookup:
+    """Sitz, Branche und Beschreibung je Symbol. Der Zwischenspeicher spart Anfragen."""
+
+    def __init__(self, path: Path = COMPANY_CACHE):
         self.path = path
         self.failures = 0
         try:
-            self.cache = json.loads(path.read_text(encoding="utf-8"))
+            stored = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            self.cache = {}
+            stored = {}
+        # Frühere Fassungen speicherten nur das Land als Text.
+        self.cache = {symbol: {"country": entry} if isinstance(entry, str) else entry
+                      for symbol, entry in stored.items()}
 
-    def get(self, symbol: str) -> str | None:
-        if symbol not in self.cache:
+    def _load(self, symbol: str) -> dict:
+        entry = self.cache.get(symbol, {})
+        try:
+            info = retry(lambda: yf.Ticker(symbol).info, attempts=2, wait=2) or {}
+        except Exception as error:
+            print(f"  Firmendaten von {symbol} nicht abrufbar: {error!r}")
+            return entry
+        if info.get("country") or info.get("industry"):
+            entry = {"country": info.get("country"), "industry": info.get("industry"),
+                     "english": shorten(info.get("longBusinessSummary") or "", "", ABOUT_MAX)}
+            self.cache[symbol] = entry
+        return entry
+
+    def country(self, symbol: str) -> str | None:
+        country = (self.cache.get(symbol) or self._load(symbol)).get("country")
+        if not country:
+            self.failures += 1
+        return country
+
+    def profile(self, symbol: str, name: str) -> dict:
+        """Angaben für die App. Was fehlt, fehlt, die Aktie erscheint trotzdem."""
+        entry = self.cache.get(symbol, {})
+        if "industry" not in entry:
+            entry = self._load(symbol)
+        if "wikipedia" not in entry and "industry" in entry:
             try:
-                info = retry(lambda: yf.Ticker(symbol).info, attempts=2, wait=2)
-                country = (info or {}).get("country")
+                # Auch "nichts gefunden" wird gemerkt, ein Netzfehler dagegen nicht.
+                entry["wikipedia"] = retry(lambda: wikipedia_about(name), attempts=2, wait=2)
             except Exception as error:
-                print(f"  Firmensitz von {symbol} nicht abrufbar: {error!r}")
-                country = None
-            if not country:
-                self.failures += 1
-                return None
-            self.cache[symbol] = country
-        return self.cache[symbol]
+                warn(f"Wikipedia zu {name} nicht abrufbar: {error!r}")
+        result = {"business": describe_industry(entry.get("industry"), entry.get("english") or ""),
+                  "country": german_country(entry.get("country"))}
+        if entry.get("wikipedia"):
+            result.update(entry["wikipedia"])
+        elif entry.get("english"):
+            result.update(about=entry["english"], aboutSource="Yahoo Finance", aboutLang="en")
+        return {key: value for key, value in result.items() if value}
 
     def save(self) -> None:
         write_json(self.path, self.cache, indent=0, sort_keys=True)
@@ -477,8 +538,8 @@ def rounded(value: float) -> float:
 
 
 def build_list(key: str, rules: dict, by_region: dict[str, list[dict]],
-               countries: CountryLookup | None, now: datetime) -> list[dict]:
-    """Die Tagesgewinner eines Marktes. Ohne `countries` zählt der Sitz nicht (ETFs)."""
+               companies: CompanyLookup | None, now: datetime) -> list[dict]:
+    """Die Tagesgewinner eines Marktes. Ohne `companies` zählt der Sitz nicht (ETFs)."""
     quotes = [q for r in rules["regions"] for q in by_region.get(r, [])]
     if not quotes:
         raise RuntimeError("Screener lieferte keine Kurse")
@@ -486,20 +547,20 @@ def build_list(key: str, rules: dict, by_region: dict[str, list[dict]],
     candidates = [q for q in only_latest_day(quotes, now) if passes_filter(q, rules)]
     candidates.sort(key=lambda q: (-q["change"], -q["turnover_eur"]))
 
-    homes = HOME_COUNTRIES.get(key) if countries else None
-    failures_before = countries.failures if countries else 0
+    homes = HOME_COUNTRIES.get(key) if companies else None
+    failures_before = companies.failures if companies else 0
     picked: dict[str, dict] = {}
     for quote in candidates:
         if len(picked) >= TOP_N + 10:  # Reserve für verworfene Kursverläufe
             break
         if homes and not (key == "deutschland" and quote["symbol"] in GERMAN_EXCEPTIONS):
-            if countries.get(quote["symbol"]) not in homes:
+            if companies.country(quote["symbol"]) not in homes:
                 continue
         name = (etf_key if quote["etf"] else company_key)(quote["name"])
         # Bei Doppelnotierung zählt die Börse mit dem höheren Umsatz.
         if name not in picked or quote["turnover_eur"] > picked[name]["turnover_eur"]:
             picked[name] = quote
-    if candidates and not picked and countries and countries.failures > failures_before:
+    if candidates and not picked and companies and companies.failures > failures_before:
         raise RuntimeError("Firmensitze nicht abrufbar")
 
     chosen = sorted(picked.values(), key=lambda q: -q["change"])
@@ -524,6 +585,7 @@ def build_list(key: str, rules: dict, by_region: dict[str, list[dict]],
             "volume": round(quote["volume"]) if quote["volume"] else None,
             "quoteTime": iso(quote["time"]),
             "history": [[day, rounded(close)] for day, close in history],
+            **(companies.profile(quote["symbol"], quote["name"]) if companies else {}),
         })
         if len(entries) == TOP_N:
             break
@@ -538,8 +600,8 @@ def filter_info(rules: dict) -> dict:
 
 
 def build_market(key: str, stocks_by_region: dict, etfs_by_region: dict,
-                 countries: CountryLookup, now: datetime) -> dict:
-    stocks = build_list(key, MARKETS[key], stocks_by_region, countries, now)
+                 companies: CompanyLookup, now: datetime) -> dict:
+    stocks = build_list(key, MARKETS[key], stocks_by_region, companies, now)
     try:
         etfs = build_list(key, ETF_MARKETS[key], etfs_by_region, None, now)
     except Exception as error:  # ETFs dürfen die Aktienliste nicht blockieren
@@ -565,11 +627,11 @@ def detect_region(title: str, default: str | None = None) -> str | None:
 
 # Kein Satzende: Abkürzungen, einzelne Buchstaben ("z. B.") und Ordnungszahlen ("1. Januar").
 SENTENCE_END = re.compile(
-    r"(?<=[.!?…])(?<!\b\w\.)(?<!\d\.)(?<!\b(?:Dr|Nr|St|ca|vs|Co)\.)(?<!\b(?:Mio|Mrd|bzw|usw)\.)"
+    r"(?<=[.!?…])(?<!\b\w\.)(?<!\d\.)(?<!\b(?:Dr|Nr|St|ca|vs|Co)\.)(?<!\b(?:Inc|Ltd)\.)(?<!\b(?:Mio|Mrd|bzw|usw)\.)"
     r"(?<!\bProf\.)\s+(?=[A-ZÄÖÜ„\"»0-9])")
 
 
-def shorten(text: str, title: str) -> str:
+def shorten(text: str, title: str, limit: int = SUMMARY_MAX) -> str:
     """Macht aus dem Anrisstext der Redaktion ein bis drei kurze Sätze ohne HTML."""
     text = html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(text)))
     text = " ".join(text.split())
@@ -579,11 +641,11 @@ def shorten(text: str, title: str) -> str:
         return ""
     result = ""
     for sentence in SENTENCE_END.split(text):
-        if result and len(result) + 1 + len(sentence) > SUMMARY_MAX:
+        if result and len(result) + 1 + len(sentence) > limit:
             break
         result = f"{result} {sentence}".strip()
-    if len(result) > SUMMARY_MAX + 60:
-        result = result[:SUMMARY_MAX].rsplit(" ", 1)[0].rstrip(",;:–- ") + " …"
+    if len(result) > limit + 60:
+        result = result[:limit].rsplit(" ", 1)[0].rstrip(",;:–- ") + " …"
     return result
 
 
@@ -868,17 +930,17 @@ def main() -> int:
                 except Exception as error:
                     warn(f"Land {region} ({'ETFs' if etf else 'Aktien'}) nicht abrufbar: {error!r}")
 
-        countries = CountryLookup()
+        companies = CompanyLookup()
         for key in MARKETS:
             print(f"Markt {key}")
             try:
-                payload = build_market(key, found[False], found[True], countries, now)
+                payload = build_market(key, found[False], found[True], companies, now)
                 write_json(DATA_DIR / f"{key}.json", payload, separators=(",", ":"))
                 print(f"  {len(payload['stocks'])} Aktien und {len(payload['etfs'])} ETFs gespeichert")
                 written += 1
             except Exception as error:
                 warn(f"Markt {key} nicht aktualisiert, alter Stand bleibt: {error!r}")
-        countries.save()
+        companies.save()
     except Exception as error:
         warn(f"Kursabruf abgebrochen: {error!r}")
 

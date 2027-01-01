@@ -57,7 +57,7 @@ const dateTime = (value) => new Intl.DateTimeFormat("de-DE", {
 
 const day = (value, withYear) => new Intl.DateTimeFormat("de-DE", {
   day: "numeric", month: "short", year: withYear ? "numeric" : undefined, timeZone: "UTC",
-}).format(new Date(value + "T12:00:00Z"));
+}).format(new Date(value + "T12:00:00Z")).replaceAll(" ", "\u00a0");
 
 // Handelstag, falls der Kurs nicht von heute ist (Feiertag, Wochenende, vor Handelsbeginn).
 function olderDay(stock) {
@@ -189,6 +189,7 @@ function stockCard(stock, etf) {
     el("div", "row",
       el("div", "", el("div", "name", etf ? stock.name.replace(/ UCITS\b.*$/, "") : stock.name), el("div", "ticker", `${stock.symbol} · ${stock.exchange}${olderDay(stock)}`)),
       el("div", "", el("div", "price", money(stock.price, stock.currency)), badge(stock.change))),
+    stock.business ? el("p", "business", stock.business) : null,
     sparkline(stock.history),
     el("div", "range", el("span", "", "30 Tage"), el("span", "", percent(trend))));
   card.type = "button";
@@ -280,11 +281,26 @@ function openSheet(stock, etf) {
   const readout = el("p", "readout");
   const holder = el("div");
 
+  const about = el("div", "about");
+  if (stock.about) {
+    const text = el("p", "", stock.about);
+    text.lang = stock.aboutLang;
+    const english = stock.aboutLang === "en" ? ", englisch" : "";
+    const source = el(stock.aboutUrl ? "a" : "span", "", `${stock.aboutSource}${english}`);
+    if (/^https:\/\//.test(stock.aboutUrl || "")) {
+      source.href = stock.aboutUrl;
+      source.target = "_blank";
+      source.rel = "noopener noreferrer";
+    }
+    about.append(text, el("p", "about-source", "Quelle: ", source));
+  }
+
   const facts = el("dl", "facts");
   const fact = (term, value) => facts.append(el("div", "", el("dt", "", term), el("dd", "", value)));
   fact("Veränderung 30 Tage", percent(trendOf(stock.history)));
   fact(etf ? "Fondsvolumen" : "Marktwert", bigEuro(stock.marketCapEur));
   if (stock.volume) fact(etf ? "Gehandelte Anteile" : "Gehandelte Aktien", stock.volume.toLocaleString("de-DE"));
+  if (stock.country) fact("Firmensitz", stock.country);
   fact("Börse", stock.exchange);
   fact("Kurs vom", dateTime(stock.quoteTime));
 
@@ -294,11 +310,12 @@ function openSheet(stock, etf) {
     return el("tr", "", head, el("td", "", money(value, stock.currency)));
   }));
 
-  sheet.replaceChildren(
+  sheet.replaceChildren(...[
     el("div", "row", el("div", "", name, el("p", "ticker", stock.symbol)), close),
     el("div", "hero", el("strong", "", money(stock.price, stock.currency)), badge(stock.change)),
-    readout, holder, facts,
-    el("details", "", el("summary", "", "Alle Tageskurse"), table));
+    stock.business ? el("p", "business", stock.business) : null,
+    about, readout, holder, facts,
+    el("details", "", el("summary", "", "Alle Tageskurse"), table)].filter(Boolean));
   sheet.showModal();
   sheet.scrollTop = 0;
   holder.append(bigChart(stock, readout, Math.max(200, holder.clientWidth)));

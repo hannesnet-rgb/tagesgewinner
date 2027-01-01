@@ -12,6 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import fetch_data as fd  # noqa: E402
+from industries import INDUSTRIES  # noqa: E402
 
 NOW = datetime(2026, 12, 30, 16, 0, tzinfo=timezone.utc)  # Mittwoch
 FX = {"EUR": 1.0, "GBP": 0.85, "USD": 1.1, "JPY": 170.0}
@@ -180,6 +181,40 @@ def test_leveraged_and_special_products_are_no_ordinary_etfs(name, ordinary):
     assert fd.passes_filter(q, fd.ETF_MARKETS["deutschland"]) is ordinary
 
 
+def test_every_yahoo_industry_has_a_german_sentence():
+    from yfinance import const
+    known = {industry for group in const.SECTOR_INDUSTY_MAPPING.values() for industry in group}
+    assert {fd.describe_industry(i) for i in known} <= set(INDUSTRIES.values())
+    assert fd.describe_industry("Software - Application") == INDUSTRIES["Software—Application"]
+
+
+@pytest.mark.parametrize("industry, english, expected", [
+    ("Computer Hardware", "Agility Robotics, Inc. manufactures humanoid robots.", "Baut Roboter"),
+    ("Software - Infrastructure", "X Co., Ltd. offers network security.", "IT-Sicherheit: schützt Netze und Daten"),
+    ("Computer Hardware", "X makes servers. It also sells robots.", "Computertechnik"),  # nur erster Satz
+    ("Banks - Regional", "The bank offers payments.", "Bank")])
+def test_keywords_sharpen_broad_industries(industry, english, expected):
+    assert fd.describe_industry(industry, english) == expected
+
+
+@pytest.mark.parametrize("name, pages, expected", [
+    # Die Stadt steht in der Suche vorn, gemeint ist die Firma.
+    ("Antofagasta plc", [("Antofagasta", "Antofagasta ist eine Hafenstadt in Chile."),
+                         ("Antofagasta plc", "Antofagasta plc (LSE: ANTO) ist ein Bergbauunternehmen.")],
+     "Antofagasta plc ist ein Bergbauunternehmen."),
+    ("SAP SE", [("SAP", "SAP SE ist ein Softwarekonzern. Sitz ist Walldorf.")],
+     "SAP SE ist ein Softwarekonzern. Sitz ist Walldorf."),
+    ("Bullish", [("Bulle", "Ein Bulle ist ein Rind.")], None),
+    ("Hengbo Holdings Co.,Ltd.", [("Heng", "Heng ist ein Unternehmen.")], None)])
+def test_wikipedia_only_for_the_right_company(monkeypatch, name, pages, expected):
+    answer = {"query": {"pages": {str(n): {"index": n, "title": title, "extract": text,
+                                           "fullurl": "https://de.wikipedia.org/wiki/X"}
+                                  for n, (title, text) in enumerate(pages)}}}
+    monkeypatch.setattr(fd, "download", lambda url: json.dumps(answer).encode())
+    result = fd.wikipedia_about(name)
+    assert (result["about"] if result else None) == expected
+
+
 def test_etf_wrapper_name_and_us_duplicates_in_london():
     assert fd.etf_name("Multi Units Luxembourg - Amundi STOXX Europe 600") == "Amundi STOXX Europe 600"
     assert fd.etf_name("WisdomTree Cloud UCITS ETF - USD Acc") == "WisdomTree Cloud UCITS ETF - USD Acc"
@@ -265,7 +300,8 @@ def yahoo(monkeypatch, tmp_path):
 
     class Ticker:
         def __init__(self, symbol):
-            self.info = {"country": countries.get(symbol)}
+            self.info = {"country": countries.get(symbol), "industry": "Medical Devices",
+                         "longBusinessSummary": "It makes devices."}
 
     class Response:
         def raise_for_status(self):
@@ -295,8 +331,8 @@ def yahoo(monkeypatch, tmp_path):
     monkeypatch.setattr(fd, "utc_now", lambda: NOW)
     monkeypatch.setattr(fd.time, "sleep", lambda _: None)
     monkeypatch.setattr(fd, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(fd, "CountryLookup",
-                        lambda original=fd.CountryLookup: original(tmp_path / "cache.json"))
+    monkeypatch.setattr(fd, "CompanyLookup",
+                        lambda original=fd.CompanyLookup: original(tmp_path / "cache.json"))
     return monkeypatch, tmp_path
 
 
@@ -308,6 +344,10 @@ def test_full_run(yahoo):
     assert [s["symbol"] for s in data["stocks"]] == ["BBB.DE", "AAA.DE"]  # ohne Apple
     assert len(data["stocks"][0]["history"]) == 22
     assert [s["symbol"] for s in data["etfs"]] == ["ETF.DE"]
+    stock = data["stocks"][0]  # Wikipedia ist offline, also englischer Text
+    assert (stock["business"], stock["country"]) == ("Stellt Medizingeräte her", "Deutschland")
+    assert (stock["about"], stock["aboutLang"]) == ("It makes devices.", "en")
+    assert "business" not in data["etfs"][0]
     items = json.loads((folder / "news.json").read_text())["items"]
     # Alle RSS-Feeds offline: Yahoo liefert Märkte, Politik bleibt vom letzten Lauf.
     assert {(i["source"], i["category"]) for i in items} == {("dpa-AFX", "maerkte"), ("A", "politik")}

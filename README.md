@@ -41,6 +41,10 @@ Weitere Regeln:
 - Mehrere Aktiengattungen einer Firma erscheinen einmal.
 - Weicht die gemeldete Veränderung um mehr als 10 Prozentpunkte vom Kursverlauf ab, fliegt der Wert heraus. Das fängt Datenfehler nach Aktiensplits ab.
 
+## Was macht die Firma?
+
+Jede Aktienkarte nennt in einem Satz das Geschäft. Die Sätze stehen je Yahoo-Branche in `scripts/industries.py`. Die Detailansicht zeigt dazu die Einleitung des deutschen Wikipedia-Artikels, sofern Titel und Inhalt sicher zur Firma passen, sonst die englische Kurzbeschreibung von Yahoo. Einmal geladene Firmendaten bleiben in `scripts/company_cache.json`. Ist ein Text falsch, lösche dort den Eintrag der Firma oder setze `"wikipedia": null`.
+
 ## ETFs
 
 Jeder Markt zeigt Aktien und ETFs getrennt, je zehn. Die Mindestwerte für ETFs stehen in `ETF_MARKETS`:

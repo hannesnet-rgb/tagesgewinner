@@ -142,6 +142,12 @@ h1 { font-size: 36px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025
 .badge.up { color: var(--up-text); background: var(--up-bg); }
 .badge.down { color: var(--down-text); background: var(--down-bg); }
 
+.business { margin-top: 14px; font-size: 17px; line-height: 1.4; }
+.sheet .business { margin-top: 20px; font-size: 18px; font-weight: 600; }
+.about { margin-top: 8px; }
+.about-source { margin-top: 8px; font-size: 14px; color: var(--muted); }
+.about-source a { color: inherit; }
+
 .up { --trend: var(--up); }
 .down { --trend: var(--down); }
 .chart { display: block; width: 100%; overflow: visible; }
