@@ -76,6 +76,14 @@ Montag bis Freitag stündlich von 01:17 bis 21:17 UTC, am Wochenende zweimal tä
 
 Liefert Yahoo für einen Markt nichts, bleibt dessen alter Stand erhalten. Fallen alle Märkte aus, wird der Lauf rot und GitHub schickt eine E-Mail.
 
+## Zweite App: Täglich
+
+Unter `app/taeglich/` liegt eine eigenständige App mit täglicher Abhakliste und 2027-Challenge (Liegestütze und Klimmzüge). Der Workflow veröffentlicht sie mit, sobald die Dateien auf `main` liegen: `https://DEIN-NAME.github.io/tagesgewinner/taeglich/`. Auf den Home-Bildschirm kommt sie wie in Schritt 5 oben.
+
+- Die Daten liegen nur auf dem Gerät. Safari und die App auf dem Home-Bildschirm haben getrennte Speicher, eine Sicherungsdatei überträgt den Stand.
+- Nach Änderungen an den Dateien `VERSION` in `app/taeglich/sw.js` erhöhen, sonst zeigt das iPhone die alte Fassung.
+- Tests der Rechenlogik: `node --test tests/taeglich.test.mjs`
+
 ## Lokal ausführen
 
 ```bash
