@@ -1,145 +1,591 @@
 {
-"000408.SZ": "China",
-"000547.SZ": "China",
-"000700.SZ": "China",
-"000938.SZ": "China",
-"002048.SZ": "China",
-"002164.SZ": "China",
-"002827.SZ": "China",
-"028670.KS": "South Korea",
-"0QF.DE": "United States",
-"0ZC.DE": "United States",
-"12DA.DE": "United States",
-"1QZ.DE": "United States",
-"1TY.DE": "Netherlands",
-"1YD.DE": "United States",
-"22UA.DE": "Germany",
-"2315.HK": "China",
-"2FE.DE": "Italy",
-"300017.SZ": "China",
-"300115.SZ": "China",
-"300369.SZ": "China",
-"300454.SZ": "China",
-"300768.SZ": "China",
-"301165.SZ": "China",
-"301225.SZ": "China",
-"301529.SZ": "China",
-"301550.SZ": "China",
-"3696.HK": "Hong Kong",
-"3993.HK": "China",
-"3RB0.DE": "United Kingdom",
-"450080.KS": "South Korea",
-"49V.DE": "United States",
-"4S0.DE": "United States",
-"5AP.DE": "United States",
-"600588.SS": "China",
-"600850.SS": "China",
-"601168.SS": "China",
-"603626.SS": "China",
-"603979.SS": "China",
-"603993.SS": "China",
-"688046.SS": "China",
-"688561.SS": "China",
-"688692.SS": "China",
-"688777.SS": "China",
-"8TI.DE": "Netherlands",
-"8TRA.DE": "Germany",
-"9MW.DE": "United States",
-"AAL.L": "United Kingdom",
-"ADB.DE": "United States",
-"ADN1.DE": "Germany",
-"ADS.DE": "Germany",
-"AHLA.DE": "China",
-"AIXA.DE": "Germany",
-"ALE.WA": "Luxembourg",
-"ALI1.DE": "United States",
-"AMD.DE": "United States",
-"AMZ.DE": "United States",
-"ANTO.L": "United Kingdom",
-"AOF.DE": "Germany",
-"AP2.DE": "United States",
-"ASME.DE": "Netherlands",
-"ATS.VI": "Austria",
-"ATYM.L": "Spain",
-"BHP.L": "Australia",
-"BSL.DE": "Germany",
-"BW9.DE": "United States",
-"BWLPG.OL": "Singapore",
-"CAPT.OL": "Greece",
-"CAT1.DE": "United States",
-"CDLR.OL": "United Kingdom",
-"CHG.DE": "Germany",
-"CIRSA.MC": "Spain",
-"CIS.DE": "United States",
-"CMBTO.OL": "Belgium",
-"CON.DE": "Germany",
-"CSG.AS": "Czech Republic",
-"DBAN.DE": "Germany",
-"DBK.DE": "Germany",
-"DRW8.DE": "Germany",
-"ENOG.L": "United Kingdom",
-"ERA.PA": "France",
-"F3C.DE": "Germany",
-"FIA1S.HE": "Finland",
-"FOO.DE": "United States",
-"FRO.OL": "Cyprus",
-"GCP.DE": "United States",
-"GFT.DE": "Germany",
-"GIL.DE": "Germany",
-"GLEN.L": "Switzerland",
-"GVR.IR": "Ireland",
-"H7B.DE": "United States",
-"HAFNI.OL": "Singapore",
-"HBR.L": "United Kingdom",
-"HLE.DE": "Germany",
-"IBM.DE": "United States",
-"INL.DE": "United States",
-"INW.MI": "Italy",
-"IQMX.HE": "Finland",
-"IXX.DE": "Germany",
-"JEN.DE": "Germany",
-"KHNZ.DE": "United States",
-"KTN.DE": "Austria",
-"LAND.SW": "Switzerland",
-"LAR0.DE": "United States",
-"LHA.DE": "Germany",
-"LLY.DE": "United States",
-"LTEC.DE": "Switzerland",
-"LU2.DE": "United States",
-"MIGA.DE": "United States",
-"MS51.DE": "United States",
-"NEM.DE": "Germany",
-"NOA3.DE": "Finland",
-"NOV.DE": "Denmark",
-"OET.OL": "Greece",
-"ORC.DE": "United States",
-"P911.DE": "Germany",
-"PAH3.DE": "Germany",
-"PTEC.L": "United Kingdom",
-"PTX.DE": "United States",
-"QCI.DE": "United States",
-"REP.MC": "Spain",
-"RXL.PA": "France",
-"S32.L": "Australia",
-"SAP.DE": "Germany",
-"SENSO.HE": "Finland",
-"SGL.DE": "Germany",
-"SGM.DE": "Switzerland",
-"SHA0.DE": "Germany",
-"SIE.DE": "Germany",
-"SOH1.DE": "France",
-"STM.DE": "Germany",
-"STO3.DE": "Germany",
-"SY1.DE": "Germany",
-"TCS.DE": "United States",
-"TKE.DE": "United States",
-"TL0.DE": "United States",
-"TMV.DE": "Germany",
-"TRMD-A.CO": "United Kingdom",
-"VALT.L": "South Africa",
-"VLCC.OL": "Singapore",
-"VOW.DE": "Germany",
-"WAF.DE": "Germany",
-"YSN.DE": "Germany",
-"YUBICO.ST": "Sweden"
+"000408.SZ": {
+"country": "China"
+},
+"000547.SZ": {
+"country": "China"
+},
+"000700.SZ": {
+"country": "China"
+},
+"000938.SZ": {
+"country": "China"
+},
+"002048.SZ": {
+"country": "China"
+},
+"002164.SZ": {
+"country": "China"
+},
+"002827.SZ": {
+"country": "China"
+},
+"028670.KS": {
+"country": "South Korea"
+},
+"0QF.DE": {
+"country": "United States"
+},
+"0ZC.DE": {
+"country": "United States"
+},
+"12DA.DE": {
+"country": "United States"
+},
+"1QZ.DE": {
+"country": "United States"
+},
+"1TY.DE": {
+"country": "Netherlands"
+},
+"1YD.DE": {
+"country": "United States"
+},
+"22UA.DE": {
+"country": "Germany"
+},
+"2315.HK": {
+"country": "China"
+},
+"2FE.DE": {
+"country": "Italy"
+},
+"300017.SZ": {
+"country": "China",
+"english": "Wangsu Science & Technology Co.,Ltd. provides edge intelligence and security services worldwide.",
+"industry": "Software - Infrastructure",
+"wikipedia": null
+},
+"300115.SZ": {
+"country": "China",
+"english": "Shenzhen Everwin Precision Technology Co., Ltd. development, production, and sale of electronic connectors and smart electronic products in China and internationally.",
+"industry": "Electronic Components",
+"wikipedia": null
+},
+"300369.SZ": {
+"country": "China",
+"english": "NSFOCUS Technologies Group Co., Ltd., together with its subsidiaries, provides Internet and application security services in China and internationally. The company offers holistic, carrier-grade, and hybrid distributed denial of service (DDoS); and web security solutions.",
+"industry": "Software - Infrastructure",
+"wikipedia": null
+},
+"300454.SZ": {
+"country": "China",
+"english": "Sangfor Technologies Inc. provides IT infrastructure, cloud computing, and network security solutions in China and internationally.",
+"industry": "Software - Infrastructure",
+"wikipedia": null
+},
+"300768.SZ": {
+"country": "China",
+"english": "Hangzhou DPtech Technologies Co.,Ltd., together with its subsidiary, engages in the development and sale of network and information security software in China, Hong Kong, and internationally.",
+"industry": "Software - Infrastructure",
+"wikipedia": null
+},
+"301165.SZ": {
+"country": "China",
+"english": "Ruijie Networks Co., Ltd. engages in the design, research, and sale of network equipment, network security products, and cloud desktop solutions in China and internationally.",
+"industry": "Communication Equipment",
+"wikipedia": null
+},
+"301225.SZ": {
+"country": "China"
+},
+"301529.SZ": {
+"country": "China"
+},
+"301550.SZ": {
+"country": "China"
+},
+"3696.HK": {
+"country": "Hong Kong"
+},
+"3993.HK": {
+"country": "China"
+},
+"3RB0.DE": {
+"country": "United Kingdom"
+},
+"450080.KS": {
+"country": "South Korea",
+"english": "Ecopro Materials Co., Ltd., together with its subsidiaries, produces precursor materials for nickel-based anode materials for secondary batteries in South Korea. Its products are used in power tools, electric vehicles, e-bikes, V/C, drones, and electric energy storage systems.",
+"industry": "Electrical Equipment & Parts",
+"wikipedia": null
+},
+"49V.DE": {
+"country": "United States"
+},
+"4S0.DE": {
+"country": "United States"
+},
+"5AP.DE": {
+"country": "United States"
+},
+"600588.SS": {
+"country": "China"
+},
+"600850.SS": {
+"country": "China"
+},
+"601168.SS": {
+"country": "China"
+},
+"603626.SS": {
+"country": "China"
+},
+"603979.SS": {
+"country": "China"
+},
+"603993.SS": {
+"country": "China"
+},
+"688046.SS": {
+"country": "China"
+},
+"688561.SS": {
+"country": "China",
+"english": "Qi An Xin Technology Group Inc., a cybersecurity company, provides cybersecurity products and services for government and enterprises in China and internationally.",
+"industry": "Software - Infrastructure",
+"wikipedia": null
+},
+"688692.SS": {
+"country": "China",
+"english": "Wuhan Dameng Database Company Limited provides database product development services in China.",
+"industry": "Software - Application",
+"wikipedia": null
+},
+"688777.SS": {
+"country": "China",
+"english": "Supcon Technology Co.,Ltd provides industrial automation and intelligent manufacturing solutions in China, Asia-Pacific, the Middle East, Africa, Europe, and internationally.",
+"industry": "Electrical Equipment & Parts",
+"wikipedia": null
+},
+"8TI.DE": {
+"country": "Netherlands"
+},
+"8TRA.DE": {
+"country": "Germany"
+},
+"9MW.DE": {
+"country": "United States"
+},
+"AAL.L": {
+"country": "United Kingdom",
+"english": "Anglo American plc, a mining company, produces copper, iron ore, and crop nutrients in the United Kingdom and internationally. The company operates through the Premium Iron Ore and the Copper segments. It also explores for nickel, diamonds, steelmaking coal, and manganese ore.",
+"industry": "Other Industrial Metals & Mining"
+},
+"ADB.DE": {
+"country": "United States"
+},
+"ADN1.DE": {
+"country": "Germany",
+"english": "adesso SE, together with its subsidiaries, provides IT services in Germany, Austria, Switzerland, and internationally. It operates through two segments, IT Services and IT Solutions.",
+"industry": "Information Technology Services",
+"wikipedia": {
+"about": "Die Adesso SE ist ein börsennotiertes Beratungs- und IT-Dienstleistungsunternehmen mit Hauptsitz in Dortmund. Adesso wird in der Lünendonk-Liste 2026 auf Platz 4 von 25 der führenden IT-Beratungs- und Systemintegrations-Unternehmen in Deutschland gelistet.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Adesso_SE"
+}
+},
+"ADS.DE": {
+"country": "Germany"
+},
+"AGLT": {
+"country": "United States",
+"english": "Agility Robotics, Inc. manufactures humanoid robots and cloud-based fleet management software for industrial automation United States. The company produces Digit, a humanoid robot designed for warehouse and industrial environments to automate repetitive material handling tasks.",
+"industry": "Computer Hardware"
+},
+"AHLA.DE": {
+"country": "China"
+},
+"AIXA.DE": {
+"country": "Germany"
+},
+"ALE.WA": {
+"country": "Luxembourg"
+},
+"ALI1.DE": {
+"country": "United States"
+},
+"AMD.DE": {
+"country": "United States"
+},
+"AMZ.DE": {
+"country": "United States"
+},
+"ANTO.L": {
+"country": "United Kingdom",
+"english": "Antofagasta plc operates as a mining company. It operates through Los Pelambres, Centinela, Antucoya, Zaldívar, Exploration and Evaluation, and Transport Division segments. The company produces copper cathodes and copper concentrates; molybdenum concentrates; and gold and silver by-products.",
+"industry": "Copper"
+},
+"AOF.DE": {
+"country": "Germany",
+"english": "ATOSS Software SE, together with its subsidiaries, offers technology and consulting solutions for professional workforce management and demand optimized personnel deployment in Germany, Austria, Switzerland, Netherlands, Romania, and internationally.",
+"industry": "Software - Application",
+"wikipedia": {
+"about": "Die ATOSS Software SE ist ein deutsches Unternehmen, das Technologie- und Beratungslösungen für Personaleinsatz anbietet.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Atoss"
+}
+},
+"AP2.DE": {
+"country": "United States"
+},
+"ASME.DE": {
+"country": "Netherlands"
+},
+"ATS.VI": {
+"country": "Austria"
+},
+"ATYM.L": {
+"country": "Spain",
+"english": "Atalaya Mining Copper, S.A., together with its subsidiaries, engages in the mineral exploration and development in Spain. The company's flagship property is the Proyecto Riotinto, an open-pit copper mine located in the Andalusia region of Spain. It explores for copper concentrates, silver by-products, and gold.",
+"industry": "Copper"
+},
+"BHP.L": {
+"country": "Australia"
+},
+"BSL.DE": {
+"country": "Germany"
+},
+"BW9.DE": {
+"country": "United States"
+},
+"BWLPG.OL": {
+"country": "Singapore"
+},
+"CAPT.OL": {
+"country": "Greece"
+},
+"CAT1.DE": {
+"country": "United States"
+},
+"CDLR.OL": {
+"country": "United Kingdom",
+"english": "Cadeler plc, together with its subsidiaries, operates as an offshore wind installation vessel contractor in Denmark, the United Kingdom, Germany, Poland, rest of Europe, the United States, and Taiwan.",
+"industry": "Engineering & Construction"
+},
+"CHG.DE": {
+"country": "Germany",
+"english": "CHAPTERS Group AG, together with its subsidiaries, provides various software solutions. It also provides electronic gate and door systems, as well as barriers, fire, and smoke protection systems, as well as engages in the field of refrigeration and air conditioning technology, and air purification.",
+"industry": "Software - Application",
+"wikipedia": null
+},
+"CIRSA.MC": {
+"country": "Spain"
+},
+"CIS.DE": {
+"country": "United States"
+},
+"CMBTO.OL": {
+"country": "Belgium",
+"english": "Cmb.Tech NV engages in marine transportation business in Belgium. It operates through three divisions: Marine, H2 Infra, and H2 Industry.",
+"industry": "Oil & Gas Midstream"
+},
+"CON.DE": {
+"country": "Germany"
+},
+"CSG.AS": {
+"country": "Czech Republic"
+},
+"DBAN.DE": {
+"country": "Germany",
+"english": "Deutsche Beteiligungs AG is a private equity and venture capital firm based in Frankfurt am Main, Germany. Founded in 1965, it specializes in direct and fund-of-fund investments, including expansion capital, buyouts, growth financing, and corporate spin-offs.",
+"industry": "Asset Management",
+"wikipedia": {
+"about": "Die Deutsche Beteiligungs AG ist eine börsennotierte deutsche Beteiligungsgesellschaft mit Sitz in Frankfurt am Main. Sie initiiert geschlossene Private-Equity-Fonds und investiert in mittelständische Unternehmen. Ein Schwerpunkt ist die Industrie.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Deutsche_Beteiligungs_AG"
+}
+},
+"DBK.DE": {
+"country": "Germany"
+},
+"DRW8.DE": {
+"country": "Germany",
+"english": "Drägerwerk AG & Co. KGaA operates as a medical and safety technology company worldwide. It develops, produces, and markets system solutions, devices, and services for the medical division, including emergency medicine, perioperative care, intensive care, and perinatal medicine.",
+"industry": "Medical Devices",
+"wikipedia": {
+"about": "Die Drägerwerk AG & Co. KGaA, kurz Dräger, ist ein börsennotiertes Unternehmen mit Sitz in Lübeck. Es entwickelt, produziert und vertreibt Geräte und Systeme in den Bereichen Medizin- und Sicherheitstechnik.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Dr%C3%A4gerwerk"
+}
+},
+"ENOG.L": {
+"country": "United Kingdom"
+},
+"ERA.PA": {
+"country": "France"
+},
+"F3C.DE": {
+"country": "Germany"
+},
+"FCX": {
+"country": "United States",
+"english": "Freeport-McMoRan Inc. engages in the mining of mineral properties in North America, South America, and Indonesia. The company primarily explores for copper, gold, molybdenum, silver, and other metals.",
+"industry": "Copper"
+},
+"FIA1S.HE": {
+"country": "Finland"
+},
+"FOO.DE": {
+"country": "United States"
+},
+"FRO.OL": {
+"country": "Cyprus"
+},
+"GCP.DE": {
+"country": "United States"
+},
+"GCT": {
+"country": "United States",
+"english": "GigaCloud Technology Inc. provides end-to-end B2B ecommerce solutions for large parcel merchandise in the United States and internationally. The company offers GigaCloud Marketplace that integrates product discovery to payments and logistics tools into one easy-to-use platform.",
+"industry": "Software - Infrastructure"
+},
+"GFT.DE": {
+"country": "Germany"
+},
+"GIL.DE": {
+"country": "Germany"
+},
+"GLEN.L": {
+"country": "Switzerland",
+"english": "Glencore plc engages in the production, refinement, processing, storage, transport, and marketing of metals and minerals, and energy products in the Americas, Europe, Asia, Africa, and Oceania. The company operates in two segments, Marketing Activities and Industrial Activities.",
+"industry": "Other Industrial Metals & Mining"
+},
+"GVR.IR": {
+"country": "Ireland",
+"english": "Glenveagh Properties PLC, together with its subsidiaries, engages in the construction and sale of houses and apartments for private buyers, local authorities, and the private rental sector in Ireland. It operates through Homebuilding and Partnerships segments.",
+"industry": "Residential Construction"
+},
+"H7B.DE": {
+"country": "United States"
+},
+"HAFNI.OL": {
+"country": "Singapore"
+},
+"HBM": {
+"country": "Canada",
+"english": "Hudbay Minerals Inc., a diversified mining company, focuses on the exploration, development, operation, and optimization of properties in North and South America. It primarily explores for copper concentrates containing copper, gold, zinc, molybdenum concentrates, and silver.",
+"industry": "Copper"
+},
+"HBR.L": {
+"country": "United Kingdom"
+},
+"HLE.DE": {
+"country": "Germany"
+},
+"IBM.DE": {
+"country": "United States"
+},
+"INL.DE": {
+"country": "United States"
+},
+"INW.MI": {
+"country": "Italy"
+},
+"IOND": {
+"country": "United States",
+"english": "Ionic Digital Inc. operates as a digital infrastructure solutions and cryptocurrency mining company. It leases digital infrastructure assets to hyperscalers, enterprise customers, and other businesses for high-performance computing and artificial intelligence cloud infrastructure.",
+"industry": "Capital Markets"
+},
+"IQMX.HE": {
+"country": "Finland",
+"english": "IQM Quantum Computers Oyj builds and delivers quantum computers.",
+"industry": "Computer Hardware"
+},
+"IXX.DE": {
+"country": "Germany"
+},
+"JEN.DE": {
+"country": "Germany"
+},
+"KHNZ.DE": {
+"country": "United States"
+},
+"KTN.DE": {
+"country": "Austria"
+},
+"LAND.SW": {
+"country": "Switzerland"
+},
+"LAR0.DE": {
+"country": "United States"
+},
+"LHA.DE": {
+"country": "Germany"
+},
+"LLY.DE": {
+"country": "United States"
+},
+"LTEC.DE": {
+"country": "Switzerland"
+},
+"LU2.DE": {
+"country": "United States"
+},
+"MIGA.DE": {
+"country": "United States"
+},
+"MS51.DE": {
+"country": "United States"
+},
+"NEM.DE": {
+"country": "Germany"
+},
+"NOA3.DE": {
+"country": "Finland"
+},
+"NOV.DE": {
+"country": "Denmark"
+},
+"OET.OL": {
+"country": "Greece",
+"english": "Okeanis Eco Tankers Corp., a shipping company, owns and operates tanker vessels worldwide. It operates a fleet of 16 tanker vessels comprising eight modern Suezmax tankers and eight modern VLCC tankers focusing on the transportation of crude oil. The company was incorporated in 2018 and is based in Neo Faliro, Greece.",
+"industry": "Marine Shipping"
+},
+"ORC.DE": {
+"country": "United States"
+},
+"P911.DE": {
+"country": "Germany"
+},
+"PAH3.DE": {
+"country": "Germany"
+},
+"PTEC.L": {
+"country": "United Kingdom"
+},
+"PTX.DE": {
+"country": "United States"
+},
+"QCI.DE": {
+"country": "United States"
+},
+"REP.MC": {
+"country": "Spain"
+},
+"RXL.PA": {
+"country": "France"
+},
+"S32.L": {
+"country": "Australia"
+},
+"SAP.DE": {
+"country": "Germany"
+},
+"SBSW": {
+"country": "South Africa",
+"english": "Sibanye Stillwater Limited, together with its subsidiaries, operates as a precious metals mining company in South Africa, the United States, Europe, and Australia. The company produces platinum group metals (PGMs), platinum, palladium, rhodium, ruthenium, iridium, gold, lithium, zinc, nickel, copper, and silver.",
+"industry": "Other Precious Metals & Mining"
+},
+"SCCO": {
+"country": "United States",
+"english": "Southern Copper Corporation engages in mining, exploring, smelting, and refining copper and other minerals in Mexico, the United States, Peru, Brazil, Chile, and Other American countries.",
+"industry": "Copper"
+},
+"SENSO.HE": {
+"country": "Finland"
+},
+"SGL.DE": {
+"country": "Germany"
+},
+"SGM.DE": {
+"country": "Switzerland"
+},
+"SHA0.DE": {
+"country": "Germany",
+"english": "Schaeffler AG, together with its subsidiaries, develops, manufactures, and sells components and systems for industrial applications in Europe, the Americas, China, and the Asia Pacific. It operates through E-Mobility, Powertrain and Chassis, Vehicle Lifetime Solutions, Bearings & Industrial Solutions divisions.",
+"industry": "Auto Parts",
+"wikipedia": null
+},
+"SIE.DE": {
+"country": "Germany"
+},
+"SLS": {
+"country": "United States",
+"english": "SELLAS Life Sciences Group, Inc., a late-stage clinical biopharmaceutical company, focuses on the development of novel therapeutics for various cancer indications in the United States.",
+"industry": "Biotechnology"
+},
+"SOH1.DE": {
+"country": "France"
+},
+"STM.DE": {
+"country": "Germany",
+"english": "Stabilus SE, together with its subsidiaries, engages in the development, production, and distribution of gas springs, dampers, electromechanical damper opening systems, vibration isolation products, and industrial components in Germany, other European countries, the Middle East, Africa, North America, South America, the Asia-Pacific, and internationally.",
+"industry": "Specialty Industrial Machinery",
+"wikipedia": null
+},
+"STO3.DE": {
+"country": "Germany",
+"english": "Sto SE & Co. KGaA manufactures and sells products, components, and functional systems for building coatings and energy-efficient building solutions in Europe, and internationally.",
+"industry": "Building Products & Equipment",
+"wikipedia": {
+"about": "Die Sto SE & Co. KGaA mit Sitz in Weizen, einem Stadtteil von Stühlingen im Landkreis Waldshut in Baden-Württemberg, ist ein Hersteller von Farben, Putzen, Lacken und Beschichtungssystemen sowie Wärmedämmverbundsystemen.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Sto"
+}
+},
+"SY1.DE": {
+"country": "Germany"
+},
+"TCS.DE": {
+"country": "United States"
+},
+"TECK": {
+"country": "Canada",
+"english": "Teck Resources Limited engages in research, exploration, development, processing, smelting, refining, and reclamation of mineral properties in Asia, the Americas, and Europe. It operates through Copper and Zinc segments. The company offers copper, zinc, and lead concentrates, as well as refined zinc, lead, and silver.",
+"industry": "Copper"
+},
+"TGB": {
+"country": "Canada",
+"english": "Trekor Metals Limited, a mining company, acquires and develops mineral properties. It explores for copper, molybdenum, gold, niobium, and silver deposits. The company's principal assets consist of 100% owned the Gibraltar mine located in south-central British Columbia; and the Florence Copper project in Arizona.",
+"industry": "Copper"
+},
+"TKE.DE": {
+"country": "United States"
+},
+"TL0.DE": {
+"country": "United States"
+},
+"TMV.DE": {
+"country": "Germany",
+"english": "TeamViewer SE, together with its subsidiaries, provides remote connectivity solutions worldwide.",
+"industry": "Software - Application",
+"wikipedia": null
+},
+"TRMD-A.CO": {
+"country": "United Kingdom"
+},
+"VALT.L": {
+"country": "South Africa"
+},
+"VLCC.OL": {
+"country": "Singapore"
+},
+"VOW.DE": {
+"country": "Germany"
+},
+"WAF.DE": {
+"country": "Germany"
+},
+"YSN.DE": {
+"country": "Germany",
+"english": "secunet Security Networks Aktiengesellschaft operates as a cybersecurity company in Germany and internationally. It operates in Public Sector and Business Sector segments.",
+"industry": "Software - Infrastructure",
+"wikipedia": {
+"about": "Die secunet Security Networks AG ist ein börsennotiertes IT-Unternehmen mit Hauptsitz in Essen. Das Unternehmen bietet seinen Kunden Lösungen, Produkte und Dienstleistungen im Bereich der IT-Sicherheit.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Secunet_Security_Networks"
+}
+},
+"YUBICO.ST": {
+"country": "Sweden",
+"english": "Yubico AB (publ) provides authentication solutions for use in computers, networks, and online services. It provides YubiKey 5, YubiKey 5 FIPS, YubiKey Bio, and security key series hardware products.",
+"industry": "Software - Infrastructure"
+}
 }
