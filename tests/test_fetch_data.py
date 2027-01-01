@@ -12,6 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import fetch_data as fd  # noqa: E402
+import translate  # noqa: E402
 from industries import INDUSTRIES  # noqa: E402
 
 NOW = datetime(2026, 12, 30, 16, 0, tzinfo=timezone.utc)  # Mittwoch
@@ -247,6 +248,26 @@ def test_wikipedia_stops_after_the_first_refusal(monkeypatch, tmp_path):
     ("Rätselhafter Fonds", None, None)])
 def test_etf_description(name, stocks, expected):
     assert fd.describe_etf(name, stocks) == expected
+
+
+def test_translation_updates_app_and_cache(monkeypatch, tmp_path):
+    stock = {"symbol": "A", "about": "A Inc., together with its subsidiaries, makes robots. It sells them.",
+             "aboutLang": "en", "aboutSource": "Yahoo Finance"}
+    (tmp_path / "usa.json").write_text(json.dumps({"stocks": [stock, {**stock, "symbol": "B", "about": "Loop here."},
+                                                              {"symbol": "C", "about": "x", "aboutLang": "de"}]}))
+    (tmp_path / "cache.json").write_text('{"A": {"industry": "Gold", "country": "China", "wikipedia": null}}')
+    monkeypatch.setattr(translate, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(translate, "COMPANY_CACHE", tmp_path / "cache.json")
+    monkeypatch.setattr(sys, "argv", ["translate.py"])
+    words = {"A Inc. makes robots.": "A Inc. baut Roboter.", "It sells them.": "Es verkauft sie.",
+             "Loop here.": "ja ja ja ja ja ja"}
+    monkeypatch.setattr(translate, "load_model", lambda: lambda sentences: [words[s] for s in sentences])
+    assert translate.main() == 0
+    a, b, _ = json.loads((tmp_path / "usa.json").read_text())["stocks"]
+    assert (a["about"], a["aboutLang"]) == ("A Inc. baut Roboter. Es verkauft sie.", "de")
+    assert b["aboutLang"] == "en"  # Endlosschleife erkannt
+    companies = fd.CompanyLookup(tmp_path / "cache.json")
+    assert companies.profile("A", "A")["about"] == a["about"]  # nächster Lauf nutzt den Speicher
 
 
 def test_etf_wrapper_name_and_us_duplicates_in_london():

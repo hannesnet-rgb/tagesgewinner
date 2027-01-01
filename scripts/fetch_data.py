@@ -431,6 +431,7 @@ def only_latest_day(quotes: list[dict], now: datetime) -> list[dict]:
             if q["day"] == newest[q["exchange"]] and q["day"] >= oldest]
 
 
+TRANSLATED_SOURCE = "Yahoo Finance, automatisch übersetzt"  # siehe translate.py
 WIKIPEDIA_URL = "https://de.wikipedia.org/w/api.php"
 ABOUT_MAX = 320            # Zeichen
 WIKIPEDIA_PER_RUN = 8      # Wikipedia bremst schnelle Abrufe. Der Rest folgt im nächsten Lauf,
@@ -540,6 +541,8 @@ class CompanyLookup:
                   "country": german_country(entry.get("country"))}
         if entry.get("wikipedia"):
             result.update(entry["wikipedia"])
+        elif entry.get("german"):
+            result.update(about=entry["german"], aboutSource=TRANSLATED_SOURCE, aboutLang="de")
         elif entry.get("english"):
             result.update(about=entry["english"], aboutSource="Yahoo Finance", aboutLang="en")
         return {key: value for key, value in result.items() if value}

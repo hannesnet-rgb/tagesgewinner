@@ -43,7 +43,7 @@ Weitere Regeln:
 
 ## Was macht die Firma?
 
-Jede Aktienkarte nennt in einem Satz das Geschäft. Die Sätze stehen je Yahoo-Branche in `scripts/industries.py`. Die Detailansicht zeigt dazu die Einleitung des deutschen Wikipedia-Artikels, sofern Titel und Inhalt sicher zur Firma passen, sonst die englische Kurzbeschreibung von Yahoo. Wikipedia wird höchstens achtmal je Lauf gefragt, neue Firmen bekommen den deutschen Text deshalb manchmal erst Stunden später. Einmal geladene Firmendaten bleiben in `scripts/company_cache.json`. Ist ein Text falsch, lösche dort den Eintrag der Firma oder setze `"wikipedia": null`.
+Jede Aktienkarte nennt in einem Satz das Geschäft. Die Sätze stehen je Yahoo-Branche in `scripts/industries.py`. Die Detailansicht zeigt dazu die Einleitung des deutschen Wikipedia-Artikels, sofern Titel und Inhalt sicher zur Firma passen, sonst die Kurzbeschreibung von Yahoo. Sie ist englisch und wird im Workflow einmalig mit dem freien Modell Opus-MT (Helsinki-NLP, CC BY 4.0) übersetzt (`scripts/translate.py`). Schlechte Übersetzungen lassen sich in `scripts/company_cache.json` unter `german` korrigieren. Wikipedia wird höchstens achtmal je Lauf gefragt, neue Firmen bekommen den deutschen Text deshalb manchmal erst Stunden später. Einmal geladene Firmendaten bleiben in `scripts/company_cache.json`. Ist ein Text falsch, lösche dort den Eintrag der Firma oder setze `"wikipedia": null`.
 
 ## ETFs
 
