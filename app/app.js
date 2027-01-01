@@ -320,7 +320,8 @@ function openSheet(stock, etf) {
   sheet.replaceChildren(...[
     el("div", "row", el("div", "", name, el("p", "ticker", stock.symbol)), close),
     el("div", "hero", el("strong", "", money(stock.price, stock.currency)), badge(stock.change)),
-    stock.business ? el("p", "business", stock.business) : null,
+    // Der Kurztext sagt dasselbe wie die Zeile auf der Karte, nur genauer.
+    stock.business && !stock.about ? el("p", "business", stock.business) : null,
     about, readout, holder, facts,
     el("details", "", el("summary", "", "Alle Tageskurse"), table)].filter(Boolean));
   sheet.showModal();
