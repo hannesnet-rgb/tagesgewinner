@@ -125,7 +125,6 @@ RSS_FEEDS = [
     ("maerkte", "tagesschau", None, "https://www.tagesschau.de/wirtschaft/finanzen/index~rss2.xml"),
     ("maerkte", "FAZ", None, "https://www.faz.net/rss/aktuell/finanzen/"),
     ("maerkte", "Handelsblatt", None, "https://www.handelsblatt.com/contentexport/feed/finanzen"),
-    ("maerkte", "finanzen.net", None, "https://www.finanzen.net/rss/news"),
 
     ("wirtschaft", "tagesschau", None, "https://www.tagesschau.de/wirtschaft/index~rss2.xml"),
     ("wirtschaft", "ZEIT", None, "https://newsfeed.zeit.de/wirtschaft/index"),
