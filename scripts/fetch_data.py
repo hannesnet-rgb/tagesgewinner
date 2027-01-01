@@ -23,6 +23,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -39,7 +40,7 @@ COUNTRY_CACHE = ROOT / "scripts" / "country_cache.json"
 # Einstellungen
 # ---------------------------------------------------------------------------
 
-TOP_N = 20              # Aktien je Markt
+TOP_N = 10              # Aktien und ETFs je Markt
 PAGE_SIZE = 250         # Obergrenze von Yahoo
 MAX_PAGES = 4           # je Land
 MAX_QUOTE_AGE_DAYS = 6  # übersteht Wochenenden und Feiertage
@@ -71,6 +72,27 @@ MARKETS = {
     },
 }
 
+# ETFs: min_cap ist hier das Fondsvolumen. Yahoo nennt es ohne Währung. Umgerechnet
+# wird mit der Handelswährung, bei Zweitnotierungen ist der Wert daher ungefähr.
+ETF_MARKETS = {
+    "deutschland": {
+        "regions": ["de"],
+        "min_price": 1, "min_cap": 100e6, "min_turnover": 100e3,
+    },
+    "europa": {
+        "regions": ["de", "gb", "fr", "nl", "it", "ch"],
+        "min_price": 1, "min_cap": 200e6, "min_turnover": 500e3,
+    },
+    "usa": {
+        "regions": ["us"],
+        "min_price": 5, "min_cap": 500e6, "min_turnover": 5e6,
+    },
+    "asien": {  # für China, Südkorea und Indien liefert Yahoo kein Fondsvolumen
+        "regions": ["jp", "hk", "tw", "sg"],
+        "min_price": 0.5, "min_cap": 100e6, "min_turnover": 500e3,
+    },
+}
+
 # Nur Hauptbörsen. Regionalbörsen und der US-Freiverkehr bleiben außen vor.
 EXCHANGES = {
     "de": ["GER"], "gb": ["LSE"], "fr": ["PAR"], "nl": ["AMS"], "be": ["BRU"],
@@ -81,7 +103,10 @@ EXCHANGES = {
     "tw": ["TAI", "TWO"], "in": ["NSI"], "sg": ["SES"],
 }
 
+ETF_EXCHANGES = {**EXCHANGES, "us": ["PCX", "BTS", "NGM", "NMS", "ASE"]}
+
 EXCHANGE_NAMES = {
+    "PCX": "NYSE Arca", "BTS": "Cboe",
     "GER": "Xetra", "LSE": "London", "PAR": "Paris", "AMS": "Amsterdam",
     "BRU": "Brüssel", "EBS": "Zürich", "MIL": "Mailand", "MCE": "Madrid",
     "STO": "Stockholm", "OSL": "Oslo", "CPH": "Kopenhagen", "HEL": "Helsinki",
@@ -115,6 +140,14 @@ FUND_NAME = re.compile(
     r"\b(ETF|ETC|ETN|UCITS|iShares)\b|\bPhysical\b.*\bTrust\b|\b(Bitcoin|Ethereum) Trust\b",
     re.IGNORECASE)
 
+# Keine gewöhnlichen ETFs: gehebelte und gegenläufige Produkte sowie ETCs, ETNs und
+# ETPs (Schuldverschreibungen, oft auf einzelne Rohstoffe oder Kryptowährungen).
+SPECIAL_ETF_NAME = re.compile(
+    r"\b(Ultra\w*|Leveraged|Inverse|Bull|Bear|Daily|ET[CNP]s?|Physical)\b"
+    r"|\bShort\b(?![ -]*(Term|Duration|Maturity|Dated))"
+    r"|(?<![\w.])[-+]?\d(\.\d+)?X\b",
+    re.IGNORECASE)
+
 # London notiert in Pence.
 MINOR_UNITS = {"GBp": ("GBP", 100), "GBX": ("GBP", 100)}
 
@@ -138,7 +171,7 @@ RSS_FEEDS = [
     ("politik", "SPIEGEL", None, "https://www.spiegel.de/politik/index.rss"),
     ("politik", "Deutschlandfunk", None, "https://www.deutschlandfunk.de/politikportal-100.rss"),
 ]
-NEWS_CATEGORIES = ("maerkte", "wirtschaft", "politik")
+NEWS_CATEGORIES = ("maerkte", "wirtschaft", "politik")  # speziellste zuerst
 
 # Grobe Einordnung nach Orten und Institutionen in der Überschrift. Das früheste
 # Wort entscheidet. Findet sich keines, bleibt die Meldung ohne Region.
@@ -168,8 +201,12 @@ YAHOO_NEWS_URL = "https://query2.finance.yahoo.com/v1/finance/search"
 YAHOO_NEWS_SYMBOLS = ["^GDAXI", "^MDAXI", "^STOXX50E", "^GSPC", "^DJI", "^IXIC",
                       "^N225", "^HSI", "EURUSD=X", "GC=F"]
 NEWS_BLOCKED_SOURCES = {"BeInCrypto", "loveMONEY"}  # Krypto und Spartipps statt Börse
-NEWS_MAX_PER_CATEGORY = 30
-NEWS_MAX_PER_SOURCE = 10  # je Kategorie
+NEWS_PER_CATEGORY = {"politik": 8, "wirtschaft": 8, "maerkte": 6}
+NEWS_MAX_PER_SOURCE = 3   # je Kategorie, für Abwechslung
+NEWS_HALF_LIFE_HOURS = 18 # so schnell verliert eine Meldung an Gewicht
+SUMMARY_MAX = 220         # Zeichen
+# Ohne Bezahlschranke. Berichten mehrere, verlinkt die App bevorzugt diese Quellen.
+FREE_SOURCES = {"tagesschau", "Deutschlandfunk", "SRF", "n-tv"}
 NEWS_MAX_AGE_DAYS = 5
 
 
@@ -220,6 +257,20 @@ def utc_now() -> datetime:
 
 def iso(moment: datetime) -> str:
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def etf_name(name: str) -> str:
+    """Lässt den Namen der Fondshülle weg: "Multi Units Luxembourg - Amundi ..." """
+    return re.sub(r"^[^-]*\b(Luxembourg|Solutions|ICAV|SICAV|OFC|plc)\b[^-]* - ", "", name,
+                  flags=re.IGNORECASE)
+
+
+def etf_key(name: str) -> str:
+    """Name ohne Währung und Anteilsklasse: Acc und Dist sind derselbe Fonds."""
+    words = re.sub(r"[^\w&+]", " ", name.lower()).split()
+    drop = {"usd", "eur", "gbp", "chf", "acc", "dist", "accumulating", "distributing",
+            "dis", "inc", "cap", "class", "a", "c", "d", "etf", "ucits", "the", "hedged"}
+    return " ".join(w for w in words if w not in drop) or name.lower()
 
 
 def company_key(name: str) -> str:
@@ -280,11 +331,11 @@ def load_histories(symbols: list[str], period: str = "1mo") -> dict[str, list]:
     return result
 
 
-def parse_quote(raw: dict, fx: dict[str, float]) -> dict | None:
+def parse_quote(raw: dict, fx: dict[str, float], etf: bool = False) -> dict | None:
     """Übersetzt einen Screener-Treffer. None, wenn Pflichtangaben fehlen."""
     price = number(raw.get("regularMarketPrice"))
     change = number(raw.get("regularMarketChangePercent"))
-    cap = number(raw.get("marketCap"))
+    cap = number(raw.get("netAssets" if etf else "marketCap"))
     stamp = number(raw.get("regularMarketTime"))
     symbol, exchange = raw.get("symbol"), raw.get("exchange")
     currency = raw.get("currency")
@@ -296,16 +347,20 @@ def parse_quote(raw: dict, fx: dict[str, float]) -> dict | None:
     if not rate:
         return None
     price /= divisor
+    if etf and exchange == "LSE" and symbol.startswith("0"):
+        return None  # US-Fonds als Zweitnotiz in London
 
     try:
         zone = ZoneInfo(raw.get("exchangeTimezoneName") or "UTC")
     except (KeyError, ValueError):
         zone = timezone.utc
     moment = datetime.fromtimestamp(stamp, timezone.utc)
+    name = (raw.get("longName") or raw.get("shortName") or symbol).strip()
     average_volume = number(raw.get("averageDailyVolume3Month")) or 0
     return {
         "symbol": symbol,
-        "name": (raw.get("longName") or raw.get("shortName") or symbol).strip(),
+        "etf": etf,
+        "name": etf_name(name) if etf else name,
         "exchange": exchange,
         "currency": currency,
         "divisor": divisor,
@@ -322,27 +377,28 @@ def parse_quote(raw: dict, fx: dict[str, float]) -> dict | None:
 
 def passes_filter(quote: dict, market: dict) -> bool:
     return (quote["change"] > 0
-            and not FUND_NAME.search(quote["name"])
+            and not (SPECIAL_ETF_NAME if quote["etf"] else FUND_NAME).search(quote["name"])
             and quote["price_eur"] >= market["min_price"]
             and quote["cap_eur"] >= market["min_cap"]
             and quote["turnover_eur"] >= market["min_turnover"])
 
 
-def screen_region(region: str, fx: dict[str, float]) -> list[dict]:
+def screen_region(region: str, fx: dict[str, float], etf: bool = False) -> list[dict]:
     """Alle Gewinner eines Landes, die den lockersten Filter bestehen könnten."""
-    limits = [m for m in MARKETS.values() if region in m["regions"]]
+    markets = ETF_MARKETS if etf else MARKETS
+    limits = [m for m in markets.values() if region in m["regions"]]
     strictest = max(limits, key=lambda m: m["min_cap"])
-    exchanges = EXCHANGES[region]
-    conditions = [
-        yf.EquityQuery("eq", ["region", region]),
-        yf.EquityQuery("is-in", ["exchange", *exchanges]),
-        yf.EquityQuery("gt", ["percentchange", 0]),
+    exchanges = (ETF_EXCHANGES if etf else EXCHANGES)[region]
+    make = yf.ETFQuery if etf else yf.EquityQuery
+    query = make("and", [
+        make("eq", ["region", region]),
+        make("is-in", ["exchange", *exchanges]),
+        make("gt", ["percentchange", 0]),
         # Grobe Vorauswahl. Je nach Börse rechnet Yahoo in Landeswährung, deshalb
         # bewusst niedrig. Die genaue Prüfung in Euro folgt in passes_filter().
-        yf.EquityQuery("gt", ["intradaymarketcap",
-                              int(min(m["min_cap"] for m in limits) * 0.8)]),
-    ]
-    query = yf.EquityQuery("and", conditions)
+        make("gt", ["fundnetassets" if etf else "intradaymarketcap",
+                    int(min(m["min_cap"] for m in limits) * 0.8)]),
+    ])
 
     quotes: list[dict] = []
     for page in range(MAX_PAGES):
@@ -351,14 +407,14 @@ def screen_region(region: str, fx: dict[str, float]) -> list[dict]:
             sortField="percentchange", sortAsc=False))
         batch = response.get("quotes") or []
         for raw in batch:
-            quote = parse_quote(raw, fx)
+            quote = parse_quote(raw, fx, etf)
             if quote and quote["exchange"] in exchanges:
                 quotes.append(quote)
         good = sum(passes_filter(q, strictest) for q in quotes)
         if len(batch) < PAGE_SIZE or good >= TOP_N * 3:
             break
         time.sleep(0.5)
-    print(f"  {region}: {len(quotes)} Treffer")
+    print(f"  {region}{' ETF' if etf else ''}: {len(quotes)} Treffer")
     return quotes
 
 
@@ -420,18 +476,18 @@ def rounded(value: float) -> float:
     return round(value, 4 if value < 10 else 2)
 
 
-def build_market(key: str, by_region: dict[str, list[dict]],
-                 countries: CountryLookup, now: datetime) -> dict:
-    market = MARKETS[key]
-    quotes = [q for r in market["regions"] for q in by_region.get(r, [])]
+def build_list(key: str, rules: dict, by_region: dict[str, list[dict]],
+               countries: CountryLookup | None, now: datetime) -> list[dict]:
+    """Die Tagesgewinner eines Marktes. Ohne `countries` zählt der Sitz nicht (ETFs)."""
+    quotes = [q for r in rules["regions"] for q in by_region.get(r, [])]
     if not quotes:
         raise RuntimeError("Screener lieferte keine Kurse")
 
-    candidates = [q for q in only_latest_day(quotes, now) if passes_filter(q, market)]
+    candidates = [q for q in only_latest_day(quotes, now) if passes_filter(q, rules)]
     candidates.sort(key=lambda q: (-q["change"], -q["turnover_eur"]))
 
-    homes = HOME_COUNTRIES.get(key)
-    failures_before = countries.failures
+    homes = HOME_COUNTRIES.get(key) if countries else None
+    failures_before = countries.failures if countries else 0
     picked: dict[str, dict] = {}
     for quote in candidates:
         if len(picked) >= TOP_N + 10:  # Reserve für verworfene Kursverläufe
@@ -439,11 +495,11 @@ def build_market(key: str, by_region: dict[str, list[dict]],
         if homes and not (key == "deutschland" and quote["symbol"] in GERMAN_EXCEPTIONS):
             if countries.get(quote["symbol"]) not in homes:
                 continue
-        name = company_key(quote["name"])
+        name = (etf_key if quote["etf"] else company_key)(quote["name"])
         # Bei Doppelnotierung zählt die Börse mit dem höheren Umsatz.
         if name not in picked or quote["turnover_eur"] > picked[name]["turnover_eur"]:
             picked[name] = quote
-    if candidates and not picked and countries.failures > failures_before:
+    if candidates and not picked and countries and countries.failures > failures_before:
         raise RuntimeError("Firmensitze nicht abrufbar")
 
     chosen = sorted(picked.values(), key=lambda q: -q["change"])
@@ -451,36 +507,50 @@ def build_market(key: str, by_region: dict[str, list[dict]],
     if chosen and not histories:
         raise RuntimeError("Keine Kursverläufe erhalten")
 
-    stocks = []
+    entries = []
     for quote in chosen:
         history = finish_history(quote, histories.get(quote["symbol"]))
         if history is None:
             continue
-        stocks.append({
+        entries.append({
             "symbol": quote["symbol"],
             "name": quote["name"],
             "exchange": EXCHANGE_NAMES.get(quote["exchange"], quote["exchange"]),
             "currency": quote["currency"],
             "price": rounded(quote["price"]),
             "change": round(quote["change"], 2),
+            # Börsenwert der Firma, bei ETFs das Fondsvolumen
             "marketCapEur": round(quote["cap_eur"]),
             "volume": round(quote["volume"]) if quote["volume"] else None,
             "quoteTime": iso(quote["time"]),
             "history": [[day, rounded(close)] for day, close in history],
         })
-        if len(stocks) == TOP_N:
+        if len(entries) == TOP_N:
             break
-    if chosen and not stocks:
+    if chosen and not entries:
         raise RuntimeError("Kein Kursverlauf passte zu den gemeldeten Kursen")
+    return entries
 
-    return {
-        "market": key,
-        "updated": iso(now),
-        "filter": {"minPriceEur": market["min_price"],
-                   "minMarketCapEur": market["min_cap"],
-                   "minTurnoverEur": market["min_turnover"]},
-        "stocks": stocks,
-    }
+
+def filter_info(rules: dict) -> dict:
+    return {"minPriceEur": rules["min_price"], "minMarketCapEur": rules["min_cap"],
+            "minTurnoverEur": rules["min_turnover"]}
+
+
+def build_market(key: str, stocks_by_region: dict, etfs_by_region: dict,
+                 countries: CountryLookup, now: datetime) -> dict:
+    stocks = build_list(key, MARKETS[key], stocks_by_region, countries, now)
+    try:
+        etfs = build_list(key, ETF_MARKETS[key], etfs_by_region, None, now)
+    except Exception as error:  # ETFs dürfen die Aktienliste nicht blockieren
+        warn(f"ETFs für {key} nicht aktualisiert, alter Stand bleibt: {error!r}")
+        try:
+            etfs = json.loads((DATA_DIR / f"{key}.json").read_text(encoding="utf-8"))["etfs"]
+        except (OSError, ValueError, KeyError, TypeError):
+            etfs = []
+    return {"market": key, "updated": iso(now),
+            "filter": filter_info(MARKETS[key]), "etfFilter": filter_info(ETF_MARKETS[key]),
+            "stocks": stocks, "etfs": etfs}
 
 
 # ---------------------------------------------------------------------------
@@ -491,6 +561,30 @@ def detect_region(title: str, default: str | None = None) -> str | None:
     hits = [(match.start(), key) for key, pattern in REGION_PATTERNS.items()
             if (match := pattern.search(title))]
     return min(hits)[1] if hits else default
+
+
+# Kein Satzende: Abkürzungen, einzelne Buchstaben ("z. B.") und Ordnungszahlen ("1. Januar").
+SENTENCE_END = re.compile(
+    r"(?<=[.!?…])(?<!\b\w\.)(?<!\d\.)(?<!\b(?:Dr|Nr|St|ca|vs|Co)\.)(?<!\b(?:Mio|Mrd|bzw|usw)\.)"
+    r"(?<!\bProf\.)\s+(?=[A-ZÄÖÜ„\"»0-9])")
+
+
+def shorten(text: str, title: str) -> str:
+    """Macht aus dem Anrisstext der Redaktion ein bis drei kurze Sätze ohne HTML."""
+    text = html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(text)))
+    text = " ".join(text.split())
+    text = re.sub(r"\s*\[?(Mehr|mehr|Weiterlesen)( lesen)?( \.\.\.|\.\.\.|…)?\]?$", "", text)
+    text = re.sub(r"(?<=[.!?])\s*Von( [A-ZÄÖÜ][\w.-]+){2,4}\.?$", "", text)  # Autorenzeile
+    if not text or title_words(text) <= title_words(title):
+        return ""
+    result = ""
+    for sentence in SENTENCE_END.split(text):
+        if result and len(result) + 1 + len(sentence) > SUMMARY_MAX:
+            break
+        result = f"{result} {sentence}".strip()
+    if len(result) > SUMMARY_MAX + 60:
+        result = result[:SUMMARY_MAX].rsplit(" ", 1)[0].rstrip(",;:–- ") + " …"
+    return result
 
 
 def parse_date(text: str) -> datetime | None:
@@ -522,7 +616,10 @@ def parse_feed(xml: bytes, category: str, source: str, region: str | None) -> li
         published = parse_date(fields.get("pubDate") or fields.get("published")
                                or fields.get("date") or fields.get("updated") or "")
         if title and fields.get("link") and published:
-            items.append({"title": title, "source": source, "url": fields["link"],
+            items.append({"title": title, "source": source,
+                          "summary": shorten(fields.get("description") or fields.get("summary")
+                                             or "", title),
+                          "url": fields["link"],
                           "published": published, "lang": "de", "category": category,
                           "region": detect_region(title, region)})
     return items
@@ -567,6 +664,7 @@ def parse_yahoo_news(raw: dict) -> dict | None:
         return None
     title = " ".join(title.split())
     return {"title": title,
+            "summary": "",  # Yahoo liefert keinen Anrisstext
             "source": raw.get("publisher") or "Yahoo Finance",
             "url": url,
             "published": datetime.fromtimestamp(stamp, timezone.utc),
@@ -596,50 +694,104 @@ def title_words(title: str) -> frozenset[str]:
     return frozenset(re.findall(r"\w+", title.lower())) - {"roundup", "schluss", "update"}
 
 
-def same_story(a: frozenset[str], b: frozenset[str]) -> bool:
-    """Gleiche Agenturmeldung, auch wenn eine Redaktion die Überschrift leicht ändert."""
-    shorter = min(len(a), len(b))
-    return a == b or (shorter >= 5 and len(a & b) / shorter >= 0.8)
+STORY_STOPWORDS = frozenset(
+    "nicht einen einer eines einem haben werden wurde wegen nach über unter gegen jahr jahre jahren "
+    "mehr neues neuen neuer neue diese dieser dieses wieder weiter sollen sollte könnte können sowie "
+    "beim seine seiner ihre ihrer zwischen wird sind auch oder aber kommt macht will steigt roundup "
+    "aktien schluss ausblick".split())
+
+
+def story_words(title: str) -> frozenset[str]:
+    """Inhaltswörter, grob auf den Stamm gekürzt (Angriffe, Angriffen: angrif)."""
+    return frozenset(w[:6] for w in re.findall(r"\w{4,}", title.lower())
+                     if w not in STORY_STOPWORDS and not w.isdigit())
+
+
+# Finanzressorts mischen Ratgeber unter die Marktberichte (Steuern, Reisen, Immobilien).
+# Ohne eines dieser Wörter in der Überschrift rutscht eine Meldung nach hinten.
+MARKET_WORDS = re.compile(
+    r"aktie|börse|\bdax\b|dow\b|nasdaq|s&p|nikkei|stoxx|ftse|wall street|anleihe|rendite|zins|gold"
+    r"|silber|kupfer|ölpreis|rohstoff|bitcoin|dollar|devisen|\betf|kurs|fed\b|ezb|notenbank|anleger"
+    r"|dividende|quartal|gewinn|umsatz|übernahme|börsengang", re.IGNORECASE)
+
+
+def group_stories(items: list[dict]) -> list[list[dict]]:
+    """Fasst Meldungen zum selben Ereignis zusammen, auch aus verschiedenen Redaktionen.
+
+    Verglichen werden die Überschriften. Seltene Wörter zählen mehr als häufige.
+    """
+    words = [story_words(item["title"]) for item in items]
+    frequency = Counter(word for group in words for word in group)
+    weight = {w: math.log((len(items) + 1) / n) for w, n in frequency.items()}
+    total = [sum(weight[w] for w in group) for group in words]
+
+    parent = list(range(len(items)))
+
+    def root(index: int) -> int:
+        while parent[index] != index:
+            index = parent[index]
+        return index
+
+    for a in range(len(items)):
+        for b in range(a):
+            shared = words[a] & words[b]
+            smaller = min(total[a], total[b])
+            same_title = title_words(items[a]["title"]) == title_words(items[b]["title"])
+            if same_title or (len(shared) >= 2 and smaller > 0 and (
+                    sum(weight[w] for w in shared) / smaller
+                    >= (0.34 if len(shared) >= 3 else 0.42))):
+                parent[root(a)] = root(b)
+
+    groups: dict[int, list[dict]] = {}
+    for index, item in enumerate(items):
+        groups.setdefault(root(index), []).append(item)
+    return list(groups.values())
 
 
 def select_news(items: list[dict], now: datetime) -> list[dict]:
-    """Sortiert, entfernt Dubletten und begrenzt je Kategorie und Quelle.
+    """Wählt je Kategorie die wichtigsten Themen, jedes mit genau einer Meldung.
 
-    Bei gleichem Zeitpunkt gewinnt der frühere Eintrag der Liste, damit ein Artikel
-    aus zwei Feeds derselben Redaktion die Kategorie des oberen Feeds behält.
+    Wichtig heißt: viele Redaktionen berichten und die Meldung ist frisch.
     """
     oldest, newest = now - timedelta(days=NEWS_MAX_AGE_DAYS), now + timedelta(minutes=15)
-    best_category: dict[str, str] = {}
+    by_url: dict[str, dict] = {}
+    rank = NEWS_CATEGORIES.index
     for item in items:
-        key, rank = url_key(item["url"]), NEWS_CATEGORIES.index
-        if key not in best_category or rank(item["category"]) < rank(best_category[key]):
-            best_category[key] = item["category"]
-
-    urls: set[str] = set()
-    kept: list[tuple[datetime, frozenset[str]]] = []
-    per_category: dict[str, int] = {}
-    per_source: dict[tuple, int] = {}
-    result = []
-    for item in sorted(items, key=lambda i: i["published"], reverse=True):
-        key = url_key(item["url"])
-        category = best_category[key]
-        slot = (category, item["source"])
         if (not item["url"].startswith(("https://", "http://"))
                 or not oldest <= item["published"] <= newest
-                or item["source"] in NEWS_BLOCKED_SOURCES
-                or key in urls
-                or per_category.get(category, 0) >= NEWS_MAX_PER_CATEGORY
-                or per_source.get(slot, 0) >= NEWS_MAX_PER_SOURCE):
+                or item["source"] in NEWS_BLOCKED_SOURCES):
             continue
-        words = title_words(item["title"])
-        if any(moment - item["published"] < timedelta(hours=24) and same_story(words, other)
-               for moment, other in kept):
+        key = url_key(item["url"])
+        # Derselbe Artikel in zwei Feeds: Die speziellere Kategorie gewinnt.
+        if key not in by_url or rank(item["category"]) < rank(by_url[key]["category"]):
+            by_url[key] = item
+
+    stories = []
+    for group in group_stories(list(by_url.values())):
+        sources = {item["source"] for item in group}
+        # Aktuellste Meldung, bevorzugt mit Kurztext und ohne Bezahlschranke.
+        best = max(group, key=lambda i: (bool(i.get("summary")), i["source"] in FREE_SOURCES,
+                                         i["published"]))
+        votes = Counter(category for category, _ in {(i["category"], i["source"]) for i in group})
+        category = max(votes, key=lambda c: (votes[c], c == best["category"]))
+        age = (now - max(item["published"] for item in group)).total_seconds() / 3600
+        score = (1 + 1.5 * (len(sources) - 1)) * 0.5 ** (max(age, 0) / NEWS_HALF_LIFE_HOURS)
+        if category == "maerkte" and not MARKET_WORDS.search(best["title"]):
+            score *= 0.1
+        stories.append((score, {**best, "category": category,
+                                "others": max(len(sources) - 1, best.get("others", 0)),
+                                "published": iso(best["published"])}))
+
+    result = []
+    per_category, per_source = Counter(), Counter()
+    for _, story in sorted(stories, key=lambda s: s[0], reverse=True):
+        category, slot = story["category"], (story["category"], story["source"])
+        if (per_category[category] >= NEWS_PER_CATEGORY[category]
+                or per_source[slot] >= NEWS_MAX_PER_SOURCE):
             continue
-        urls.add(key)
-        kept.append((item["published"], words))
-        per_category[category] = per_category.get(category, 0) + 1
-        per_source[slot] = per_source.get(slot, 0) + 1
-        result.append({**item, "category": category, "published": iso(item["published"])})
+        per_category[category] += 1
+        per_source[slot] += 1
+        result.append(story)
     return result
 
 
@@ -690,21 +842,22 @@ def main() -> int:
     try:
         print("Wechselkurse")
         fx = load_fx()
-        by_region = {}
         print("Screener")
-        for region in EXCHANGES:
-            try:
-                by_region[region] = screen_region(region, fx)
-            except Exception as error:
-                warn(f"Land {region} nicht abrufbar: {error!r}")
+        found: dict[bool, dict[str, list[dict]]] = {False: {}, True: {}}
+        for etf, markets in ((False, MARKETS), (True, ETF_MARKETS)):
+            for region in dict.fromkeys(r for m in markets.values() for r in m["regions"]):
+                try:
+                    found[etf][region] = screen_region(region, fx, etf)
+                except Exception as error:
+                    warn(f"Land {region} ({'ETFs' if etf else 'Aktien'}) nicht abrufbar: {error!r}")
 
         countries = CountryLookup()
         for key in MARKETS:
             print(f"Markt {key}")
             try:
-                payload = build_market(key, by_region, countries, now)
+                payload = build_market(key, found[False], found[True], countries, now)
                 write_json(DATA_DIR / f"{key}.json", payload, separators=(",", ":"))
-                print(f"  {len(payload['stocks'])} Aktien gespeichert")
+                print(f"  {len(payload['stocks'])} Aktien und {len(payload['etfs'])} ETFs gespeichert")
                 written += 1
             except Exception as error:
                 warn(f"Markt {key} nicht aktualisiert, alter Stand bleibt: {error!r}")

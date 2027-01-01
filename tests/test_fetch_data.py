@@ -2,6 +2,7 @@ import json
 import sys
 import threading
 import time
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -83,7 +84,7 @@ def rss(*entries):
 
 def news(title, url="https://a.example/1", category="politik", hours=1, source="A"):
     return {"title": title, "url": url, "category": category, "source": source,
-            "published": NOW - timedelta(hours=hours), "lang": "de", "region": None}
+            "published": NOW - timedelta(hours=hours), "lang": "de", "region": None, "summary": ""}
 
 
 def test_rss_old_undated_and_unsafe_entries_are_dropped():
@@ -109,29 +110,73 @@ def test_atom_and_rss1_are_understood():
         assert item["published"] == datetime(2026, 12, 30, 10, tzinfo=timezone.utc)
 
 
-def test_duplicates_by_url_and_by_similar_title():
+def test_same_event_from_several_sources_becomes_one_story():
     items = [
-        news("Bundestag beschließt den neuen Haushalt für 2027", "https://a.example/1?utm_source=x"),
-        news("Anderer Titel, gleiche Adresse", "https://www.a.example/1#top", hours=2),
-        news("Bundestag beschließt neuen Haushalt für 2027", "https://b.example/9", source="B", hours=3),
-        news("Bundestag streitet über die Rente", "https://b.example/10", source="B", hours=3)]
-    assert [i["url"] for i in fd.select_news(items, NOW)] == [
-        "https://a.example/1?utm_source=x", "https://b.example/10"]
+        news("Angriffe im Gazastreifen: Mindestens 18 Tote durch israelische Angriffe", "https://z.example/1",
+             source="ZEIT", hours=1),
+        {**news("Gazastreifen: Offenbar mindestens 15 Tote bei israelischen Angriffen", "https://t.example/1",
+                source="tagesschau", hours=2), "summary": "Kurztext."},
+        news("Bundestag streitet über die Rente", "https://t.example/2", source="tagesschau", hours=1)]
+    first, second = fd.select_news(items, NOW)
+    assert (first["source"], first["others"]) == ("tagesschau", 1)  # mehr Quellen, also zuerst
+    assert second["title"] == "Bundestag streitet über die Rente"
 
 
-def test_article_in_two_feeds_keeps_more_specific_category():
-    items = [news("Ein Artikel", category="maerkte", hours=2), news("Ein Artikel", category="wirtschaft")]
+def test_same_address_counts_once_with_more_specific_category():
+    items = [news("Ein Artikel", "https://a.example/1?utm_source=x", "wirtschaft"),
+             news("Anderer Titel", "https://www.a.example/1#top", "maerkte", hours=2)]
     [item] = fd.select_news(items, NOW)
-    assert item["category"] == "maerkte"
+    assert (item["category"], item["others"]) == ("maerkte", 0)
+
+
+def test_market_reports_rank_above_consumer_advice():
+    items = [news("Skipass kaufen lohnt sich früh", "https://a.example/1", "maerkte"),
+             news("Dax startet fester in die Woche", "https://a.example/2", "maerkte", hours=20)]
+    assert fd.select_news(items, NOW)[0]["title"].startswith("Dax")
 
 
 def test_limits_apply_per_category():
-    items = [news(f"Thema{n}", f"https://a.example/{c}{n}", c, source=f"{c}{n % 5}")
-             for c in fd.NEWS_CATEGORIES for n in range(60)]
-    for number, item in enumerate(items):
-        item["title"] += f" {number}"
-    counts = [sum(i["category"] == c for i in fd.select_news(items, NOW)) for c in fd.NEWS_CATEGORIES]
-    assert counts == [fd.NEWS_MAX_PER_CATEGORY] * 3
+    items = [news(f"{chr(97 + n)}{c[0]}wort {c[0]}{chr(97 + n)}thema", f"https://a.example/{c}{n}", c, source=f"{c}{n % 5}")
+             for c in fd.NEWS_CATEGORIES for n in range(25)]
+    counts = Counter(i["category"] for i in fd.select_news(items, NOW))
+    assert counts == fd.NEWS_PER_CATEGORY
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("<p>Erster Satz.</p> <img src='x'/>Zweiter &amp; letzter Satz.", "Erster Satz. Zweiter & letzter Satz."),
+    ("Ab dem 1. Januar gilt z. B. ein Limit von 3 Mio. Euro. Von Max Muster.",
+     "Ab dem 1. Januar gilt z. B. ein Limit von 3 Mio. Euro."),
+    ("Der Titel", ""), ("", ""),
+    ("Kurz. " + "Lang " * 60 + "Ende.", "Kurz.")])
+def test_summary(text, expected):
+    assert fd.shorten(text, "Der Titel") == expected
+
+
+def test_endless_sentence_is_cut_at_a_word():
+    result = fd.shorten("Wort " * 100, "Titel")
+    assert len(result) <= fd.SUMMARY_MAX + 2 and result.endswith("Wort …")
+
+
+@pytest.mark.parametrize("name, ordinary", [
+    ("iShares Digital Security UCITS ETF USD Acc", True), ("Vanguard Short-Term Bond ETF", True),
+    ("Global X Copper Miners UCITS ETF", True), ("ProShares Ultra Silver", False),
+    ("ProShares UltraShort QQQ", False), ("WisdomTree WTI Crude Oil 3x Daily Short ETN", False),
+    ("Fubon NASDAQ-100 -1X Inverse Index ETF", False), ("WisdomTree Physical Bitcoin", False)])
+def test_leveraged_and_special_products_are_no_ordinary_etfs(name, ordinary):
+    q = fd.parse_quote({**raw(), "longName": name, "netAssets": 5e9}, FX, etf=True)
+    assert fd.passes_filter(q, fd.ETF_MARKETS["deutschland"]) is ordinary
+
+
+def test_etf_wrapper_name_and_us_duplicates_in_london():
+    assert fd.etf_name("Multi Units Luxembourg - Amundi STOXX Europe 600") == "Amundi STOXX Europe 600"
+    assert fd.etf_name("WisdomTree Cloud UCITS ETF - USD Acc") == "WisdomTree Cloud UCITS ETF - USD Acc"
+    us_fund = raw("0JKC.L", exchange="LSE", netAssets=5e9)
+    assert fd.parse_quote(us_fund, FX, etf=True) is None
+
+
+def test_etf_share_classes_are_merged():
+    assert fd.etf_key("iShares Digital Security UCITS ETF USD Acc") == \
+        fd.etf_key("iShares Digital Security UCITS ETF USD Dist")
 
 
 @pytest.mark.parametrize("title, region", [
@@ -193,6 +238,9 @@ def yahoo(monkeypatch, tmp_path):
 
     def screen(query, offset, size, sortField, sortAsc):
         text = json.dumps(query.to_dict())
+        if "fundnetassets" in text:
+            etf = {**raw("ETF.DE", 4.0), "longName": "Welt UCITS ETF", "netAssets": 2e9, "marketCap": None}
+            return {"quotes": [etf] if '"GER"' in text else []}
         return {"quotes": quotes if '"GER"' in text and offset == 0 else []}
 
     def download(symbols, **_):
@@ -246,6 +294,7 @@ def test_full_run(yahoo):
     data = json.loads((folder / "deutschland.json").read_text())
     assert [s["symbol"] for s in data["stocks"]] == ["BBB.DE", "AAA.DE"]  # ohne Apple
     assert len(data["stocks"][0]["history"]) == 22
+    assert [s["symbol"] for s in data["etfs"]] == ["ETF.DE"]
     items = json.loads((folder / "news.json").read_text())["items"]
     # Alle RSS-Feeds offline: Yahoo liefert Märkte, Politik bleibt vom letzten Lauf.
     assert {(i["source"], i["category"]) for i in items} == {("dpa-AFX", "maerkte"), ("A", "politik")}

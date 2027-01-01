@@ -1,7 +1,10 @@
 "use strict";
 
 const TITLES = { deutschland: "Deutschland", europa: "Europa", usa: "USA", asien: "Asien", news: "News" };
-const CATEGORIES = { maerkte: "Märkte & Aktien", wirtschaft: "Wirtschaft", politik: "Politik" };
+const CATEGORIES = { politik: "Politik", wirtschaft: "Wirtschaft", maerkte: "Märkte & Aktien" };
+const NEWS_FILTERS = { ueberblick: "Überblick", politik: "Politik", wirtschaft: "Wirtschaft", maerkte: "Märkte" };
+const OVERVIEW = { politik: 3, wirtschaft: 3, maerkte: 2 }; // wichtigste Themen je Rubrik
+const KINDS = { stocks: "Aktien", etfs: "ETFs" };
 const REGIONS = { dach: "DACH", europa: "Europa", usa: "USA", asien: "Asien" };
 const TIMEZONE = "Europe/Berlin";
 const REFRESH_AFTER_MS = 2 * 60 * 1000;
@@ -11,7 +14,8 @@ const content = $("#content");
 const sheet = $("#sheet");
 const loaded = {};   // Tab -> { data, at }
 let current = null;
-let newsFilter = "alle";
+let newsFilter = "ueberblick";
+let kind = "stocks";
 
 /* ---------- Helfer ---------- */
 
@@ -179,17 +183,17 @@ function bigChart(stock, readout, width) {
 
 /* ---------- Ansichten ---------- */
 
-function stockCard(stock) {
+function stockCard(stock, etf) {
   const trend = trendOf(stock.history);
   const card = el("button", "card glass",
     el("div", "row",
-      el("div", "", el("div", "name", stock.name), el("div", "ticker", `${stock.symbol} · ${stock.exchange}${olderDay(stock)}`)),
+      el("div", "", el("div", "name", etf ? stock.name.replace(/ UCITS\b.*$/, "") : stock.name), el("div", "ticker", `${stock.symbol} · ${stock.exchange}${olderDay(stock)}`)),
       el("div", "", el("div", "price", money(stock.price, stock.currency)), badge(stock.change))),
     sparkline(stock.history),
     el("div", "range", el("span", "", "30 Tage"), el("span", "", percent(trend))));
   card.type = "button";
   card.setAttribute("aria-haspopup", "dialog");
-  card.addEventListener("click", () => openSheet(stock));
+  card.addEventListener("click", () => openSheet(stock, etf));
   return el("li", "", card);
 }
 
@@ -197,42 +201,74 @@ function newsCard(item) {
   const headline = el("div", "headline", item.title);
   headline.lang = item.lang || "de";
   const tags = [CATEGORIES[item.category], REGIONS[item.region]].filter(Boolean);
+  const others = item.others ? ` und ${item.others} weitere` : "";
   const card = el("a", "card glass",
     el("div", "tags", ...tags.map((tag) => el("span", "tag", tag))), headline,
-    el("div", "source", `${item.source} · ${ago(item.published)}${item.lang === "en" ? " · Englisch" : ""}`));
+    item.summary ? el("p", "summary", item.summary) : null,
+    el("div", "source", `${item.source}${others} · ${ago(item.published)}${item.lang === "en" ? " · Englisch" : ""}`));
   card.href = /^https?:\/\//.test(item.url) ? item.url : "#";
   card.target = "_blank";
   card.rel = "noopener noreferrer";
   return el("li", "", card);
 }
 
+// Auswahlleiste. `onSelect` bekommt den gewählten Schlüssel.
+function chipBar(label, options, selected, onSelect) {
+  const bar = el("div", "chips", ...Object.entries(options).map(([key, text]) => {
+    const chip = el("button", "chip glass", text);
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(key === selected));
+    chip.addEventListener("click", () => {
+      for (const other of bar.children) other.setAttribute("aria-pressed", String(other === chip));
+      chip.scrollIntoView({ inline: "center", block: "nearest" });
+      onSelect(key);
+    });
+    return chip;
+  }));
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", label);
+  return bar;
+}
+
 function newsView(items) {
   const list = el("div");
+  const inCategory = (key) => items.filter((item) => (item.category || "maerkte") === key);
   const fill = () => {
-    const shown = items.filter((item) => newsFilter === "alle" || (item.category || "maerkte") === newsFilter);
+    const shown = newsFilter === "ueberblick"
+      ? Object.entries(OVERVIEW).flatMap(([key, count]) => inCategory(key).slice(0, count))
+      : inCategory(newsFilter);
     list.replaceChildren(shown.length
       ? el("ul", "list", ...shown.map(newsCard))
       : notice("Keine Meldungen", "In dieser Rubrik gibt es gerade nichts Neues."));
   };
-  const chips = el("div", "chips", ...Object.entries({ alle: "Alle", ...CATEGORIES }).map(([key, label]) => {
-    const chip = el("button", "chip glass", label);
-    chip.type = "button";
-    chip.setAttribute("aria-pressed", String(key === newsFilter));
-    chip.addEventListener("click", () => {
-      newsFilter = key;
-      for (const other of chips.children) other.setAttribute("aria-pressed", String(other === chip));
-      chip.scrollIntoView({ inline: "center", block: "nearest" });
-      fill();
-    });
-    return chip;
-  }));
-  chips.setAttribute("role", "group");
-  chips.setAttribute("aria-label", "Rubrik");
   fill();
-  return [chips, list];
+  return [chipBar("Rubrik", NEWS_FILTERS, newsFilter, (key) => { newsFilter = key; fill(); }), list];
 }
 
-function openSheet(stock) {
+function marketView(data) {
+  const list = el("div");
+  const fill = () => {
+    const etf = kind === "etfs";
+    const entries = data[kind] || [];
+    if (!entries.length) {
+      list.replaceChildren(notice("Keine Gewinner", etf
+        ? "Im Moment liegt hier kein ETF im Plus, der groß genug für die Liste ist."
+        : "Im Moment liegt hier keine Aktie im Plus, die groß genug für die Liste ist."));
+      return;
+    }
+    const rules = etf ? data.etfFilter : data.filter;
+    list.replaceChildren(
+      el("ul", "list", ...entries.map((entry) => stockCard(entry, etf))),
+      el("p", "footnote", (etf
+        ? `Nur ETFs ab ${bigEuro(rules.minMarketCapEur)} Fondsvolumen, ohne gehebelte und gegenläufige Produkte. `
+        : `Nur Aktien ab ${rules.minPriceEur} € Kurs und ${bigEuro(rules.minMarketCapEur)} Marktwert. `)
+        + "Daten von Yahoo Finance, teils verzögert. Keine Anlageberatung."));
+  };
+  fill();
+  return [chipBar("Art", KINDS, kind, (key) => { kind = key; fill(); }), list];
+}
+
+function openSheet(stock, etf) {
   const close = el("button", "close");
   close.type = "button";
   close.setAttribute("aria-label", "Schließen");
@@ -247,8 +283,8 @@ function openSheet(stock) {
   const facts = el("dl", "facts");
   const fact = (term, value) => facts.append(el("div", "", el("dt", "", term), el("dd", "", value)));
   fact("Veränderung 30 Tage", percent(trendOf(stock.history)));
-  fact("Marktwert", bigEuro(stock.marketCapEur));
-  if (stock.volume) fact("Gehandelte Aktien", stock.volume.toLocaleString("de-DE"));
+  fact(etf ? "Fondsvolumen" : "Marktwert", bigEuro(stock.marketCapEur));
+  if (stock.volume) fact(etf ? "Gehandelte Anteile" : "Gehandelte Aktien", stock.volume.toLocaleString("de-DE"));
   fact("Börse", stock.exchange);
   fact("Kurs vom", dateTime(stock.quoteTime));
 
@@ -291,15 +327,7 @@ function render(tab) {
     content.replaceChildren(...newsView(data.items));
     return;
   }
-  if (!data.stocks.length) {
-    content.replaceChildren(notice("Keine Gewinner", "Im Moment liegt hier keine Aktie im Plus, die groß genug für die Liste ist."));
-    return;
-  }
-  const { minPriceEur, minMarketCapEur } = data.filter;
-  content.replaceChildren(
-    el("ul", "list", ...data.stocks.map(stockCard)),
-    el("p", "footnote", `Nur Aktien ab ${minPriceEur} € Kurs und ${bigEuro(minMarketCapEur)} Marktwert. `
-      + "Daten von Yahoo Finance, teils verzögert. Keine Anlageberatung."));
+  content.replaceChildren(...marketView(data));
 }
 
 async function load(tab, force) {

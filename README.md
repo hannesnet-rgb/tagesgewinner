@@ -41,13 +41,27 @@ Weitere Regeln:
 - Mehrere Aktiengattungen einer Firma erscheinen einmal.
 - Weicht die gemeldete Veränderung um mehr als 10 Prozentpunkte vom Kursverlauf ab, fliegt der Wert heraus. Das fängt Datenfehler nach Aktiensplits ab.
 
+## ETFs
+
+Jeder Markt zeigt Aktien und ETFs getrennt, je zehn. Die Mindestwerte für ETFs stehen in `ETF_MARKETS`:
+
+| Markt | Fondsvolumen | Tagesumsatz (3-Monats-Schnitt) |
+|---|---|---|
+| Deutschland | 100 Mio. € | 100.000 € |
+| Europa | 200 Mio. € | 500.000 € |
+| USA | 500 Mio. € | 5 Mio. € |
+| Asien | 100 Mio. € | 500.000 € |
+
+Gehebelte und gegenläufige Produkte sowie ETCs, ETNs und ETPs werden am Namen erkannt (`SPECIAL_ETF_NAME`) und weggelassen. Anteilsklassen desselben Fonds (Acc, Dist) erscheinen einmal. Der Börsenplatz bestimmt den Markt, nicht das Land, in das der ETF investiert. Für China, Südkorea und Indien nennt Yahoo kein Fondsvolumen, diese Börsen fehlen deshalb bei den ETFs.
+
 ## Nachrichten
 
-Drei Rubriken: Märkte & Aktien, Wirtschaft, Politik. Die Quellen stehen mit Kategorie in `RSS_FEEDS` (`scripts/fetch_data.py`), eine Zeile je Feed. Für Märkte & Aktien kommt Yahoo Finance hinzu.
+Die Quellen stehen mit Kategorie in `RSS_FEEDS` (`scripts/fetch_data.py`), eine Zeile je Feed. Für Märkte kommt Yahoo Finance hinzu.
 
-- **Dubletten:** Gleiche Adresse oder fast gleiche Überschrift innerhalb von 24 Stunden erscheint einmal. Steht ein Artikel in zwei Feeds, gilt Märkte vor Wirtschaft vor Politik.
+- **Auswahl:** Meldungen zum selben Ereignis werden zusammengefasst. Oben steht, worüber viele Redaktionen berichten und was frisch ist. Je Rubrik bleiben 8 Themen für Politik und Wirtschaft und 6 für Märkte. Der Überblick zeigt davon 3, 3 und 2 (`OVERVIEW` in `app/app.js`).
+- **Zusammenfassung:** Der Anrisstext der Redaktion aus dem RSS-Feed, auf ein bis drei Sätze gekürzt. Yahoo liefert keinen.
+- **Quelle:** Berichten mehrere, führt der Link bevorzugt zu einer ohne Bezahlschranke (`FREE_SOURCES`).
 - **Ausfälle:** Je Feed höchstens 10 Sekunden Wartezeit auf eine Antwort und 25 Sekunden je Abruf. Ein defekter Feed ergibt eine Warnung im Actions-Protokoll. Fällt eine ganze Rubrik aus, bleiben ihre alten Meldungen bis zu 5 Tage stehen.
-- **Menge:** Bis zu 30 Meldungen je Rubrik, höchstens 10 je Quelle.
 - **Region:** DACH, Europa, USA oder Asien, erkannt an Orten und Institutionen in der Überschrift (`REGION_WORDS`). Ohne Treffer fehlt die Angabe.
 
 ## Zeitplan
