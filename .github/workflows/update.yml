@@ -15,7 +15,6 @@ permissions:
   contents: write
   pages: write
   id-token: write
-  models: read
 
 concurrency:
   group: update-and-deploy
@@ -47,12 +46,20 @@ jobs:
         timeout-minutes: 15
         run: python scripts/fetch_data.py
 
-      - name: Firmenbeschreibungen kürzen
+      # Nur bei neuen Firmen: ein freies Sprachmodell, das auf diesem Rechner läuft.
+      - name: Ungekürzte Beschreibungen zählen
+        id: long
         continue-on-error: true
-        timeout-minutes: 5
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/shorten.py
+        run: echo "count=$(python scripts/shorten.py --count | tail -1)" >> "$GITHUB_OUTPUT"
+
+      - name: Firmenbeschreibungen kürzen
+        if: steps.long.outputs.count != '0'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama pull "$(python -c 'import sys; sys.path.insert(0, "scripts"); import shorten; print(shorten.MODEL)')" 2>&1 | tail -1
+          python scripts/shorten.py
 
       # Ersatz, falls das Kürzen nicht klappt. Scheitert auch das, bleibt deren Text vorerst englisch.
       - name: Offene Übersetzungen zählen

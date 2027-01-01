@@ -393,6 +393,11 @@
 "english": "Wangsu Science & Technology Co.,Ltd. provides edge intelligence and security services worldwide.",
 "german": "Das Unternehmen bietet weltweit Edge-Intelligence- und Security-Services an.",
 "industry": "Software - Infrastructure",
+"short": {
+"about": "Betreibt Technik, die Daten nah beim Nutzer verarbeitet, und schützt Firmen vor Angriffen aus dem Internet.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "300115.SZ": {
@@ -400,6 +405,11 @@
 "english": "Shenzhen Everwin Precision Technology Co., Ltd. development, production, and sale of electronic connectors and smart electronic products in China and internationally.",
 "german": "Entwicklung, Produktion und Vertrieb von elektronischen Steckverbindern und intelligenten elektronischen Produkten in China und anderen Ländern.",
 "industry": "Electronic Components",
+"short": {
+"about": "Stellt Stecker und andere Bauteile für elektronische Geräte her.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "300369.SZ": {
@@ -407,6 +417,11 @@
 "english": "NSFOCUS Technologies Group Co., Ltd., together with its subsidiaries, provides Internet and application security services in China and internationally. The company offers holistic, carrier-grade, and hybrid distributed denial of service (DDoS); and web security solutions.",
 "german": "Das Unternehmen bietet Internet- und Anwendungssicherheitsdienste in China und anderen Ländern an. Das Unternehmen bietet ganzheitliche, Carrier-Grade und Hybrid Distributed Denial of Service (DDoS) und Web Security-Lösungen.",
 "industry": "Software - Infrastructure",
+"short": {
+"about": "Schützt Internetseiten und Netzwerke vor Angriffen, zum Beispiel vor gezielter Überlastung.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "300454.SZ": {
@@ -414,6 +429,11 @@
 "english": "Sangfor Technologies Inc. provides IT infrastructure, cloud computing, and network security solutions in China and internationally.",
 "german": "Das Unternehmen bietet IT-Infrastruktur, Cloud Computing und Netzwerksicherheitslösungen in China und anderen Ländern.",
 "industry": "Software - Infrastructure",
+"short": {
+"about": "Bietet Firmen Computertechnik, Speicher und Programme über das Internet und Schutz vor Angriffen.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "300768.SZ": {
@@ -421,6 +441,11 @@
 "english": "Hangzhou DPtech Technologies Co.,Ltd., together with its subsidiary, engages in the development and sale of network and information security software in China, Hong Kong, and internationally.",
 "german": "Das Unternehmen ist in der Entwicklung und dem Verkauf von Netzwerk- und Informationssicherheitssoftware in China, Hongkong und anderen Ländern tätig.",
 "industry": "Software - Infrastructure",
+"short": {
+"about": "Entwickelt Software, die Netzwerke und Daten vor Angriffen schützt.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "301165.SZ": {
@@ -428,6 +453,11 @@
 "english": "Ruijie Networks Co., Ltd. engages in the design, research, and sale of network equipment, network security products, and cloud desktop solutions in China and internationally.",
 "german": "Das Unternehmen ist in den Bereichen Design, Forschung und Vertrieb von Netzwerkausrüstungen, Netzwerksicherheitsprodukten und Cloud-Desktop-Lösungen in China und anderen Ländern tätig.",
 "industry": "Communication Equipment",
+"short": {
+"about": "Stellt Geräte für Computernetze her und schützt diese Netze vor Angriffen.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "301225.SZ": {
@@ -490,6 +520,11 @@
 "english": "Qi An Xin Technology Group Inc., a cybersecurity company, provides cybersecurity products and services for government and enterprises in China and internationally.",
 "german": "Das Unternehmen ist ein Cybersecurity-Unternehmen. Das Unternehmen bietet cybersecurity Produkte und Dienstleistungen für Regierung und Unternehmen in China und in anderen Ländern.",
 "industry": "Software - Infrastructure",
+"short": {
+"about": "Schützt Behörden und Firmen vor Hackerangriffen.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "688692.SS": {
@@ -497,6 +532,11 @@
 "english": "Wuhan Dameng Database Company Limited provides database product development services in China.",
 "german": "Das Unternehmen bietet Datenbank-Produktentwicklung Dienstleistungen in China.",
 "industry": "Software - Application",
+"short": {
+"about": "Entwickelt Datenbanken, also Programme, in denen Firmen große Datenmengen speichern und ordnen.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "688777.SS": {
@@ -504,6 +544,11 @@
 "english": "Supcon Technology Co.,Ltd provides industrial automation and intelligent manufacturing solutions in China, Asia-Pacific, the Middle East, Africa, Europe, and internationally.",
 "german": "Das Unternehmen bietet industrielle Automatisierung und intelligente Fertigungslösungen in China, Asien-Pazifik, dem Nahen Osten, Afrika, Europa und anderen Ländern.",
 "industry": "Electrical Equipment & Parts",
+"short": {
+"about": "Liefert Technik, mit der Fabriken ihre Abläufe automatisch steuern.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "8TI.DE": {
@@ -519,6 +564,12 @@
 "country": "United Kingdom",
 "english": "Anglo American plc, a mining company, produces copper, iron ore, and crop nutrients in the United Kingdom and internationally. The company operates through the Premium Iron Ore and the Copper segments. It also explores for nickel, diamonds, steelmaking coal, and manganese ore.",
 "industry": "Other Industrial Metals & Mining",
+"short": {
+"about": "Betreibt weltweit Bergwerke und verarbeitet die Rohstoffe weiter.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Anglo_American"
+},
 "wikipedia": {
 "about": "Anglo American ist ein weltweit agierender Konzern, der Bergbau betreibt und Rohstoffe verarbeitet. Der Hauptsitz des Unternehmens, das in London und Johannesburg börsennotiert ist, befindet sich in London. Das Unternehmen beschäftigt rund 55.000 Mitarbeiter und generierte 2025 einen Umsatz von 18,5 Mrd. US-Dollar.",
 "aboutLang": "de",
@@ -533,6 +584,12 @@
 "country": "Germany",
 "english": "adesso SE, together with its subsidiaries, provides IT services in Germany, Austria, Switzerland, and internationally. It operates through two segments, IT Services and IT Solutions.",
 "industry": "Information Technology Services",
+"short": {
+"about": "Berät andere Firmen bei Computertechnik und richtet sie für sie ein.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Adesso_SE"
+},
 "wikipedia": {
 "about": "Die Adesso SE ist ein börsennotiertes Beratungs- und IT-Dienstleistungsunternehmen mit Hauptsitz in Dortmund. Adesso wird in der Lünendonk-Liste 2026 auf Platz 4 von 25 der führenden IT-Beratungs- und Systemintegrations-Unternehmen in Deutschland gelistet.",
 "aboutLang": "de",
@@ -548,6 +605,11 @@
 "english": "Agility Robotics, Inc. manufactures humanoid robots and cloud-based fleet management software for industrial automation United States. The company produces Digit, a humanoid robot designed for warehouse and industrial environments to automate repetitive material handling tasks.",
 "german": "Das Unternehmen fertigt humanoide Roboter und cloudbasierte Flottenmanagement-Software für die industrielle Automatisierung USA. Das Unternehmen produziert Digit, einen humanoiden Roboter, der für Lager- und Industrieumgebungen entwickelt wurde, um sich wiederholende Materialbearbeitungsaufgaben zu automatisieren.",
 "industry": "Computer Hardware",
+"short": {
+"about": "Baut menschenähnliche Roboter, die in Lagern und Fabriken eintönige Arbeiten übernehmen.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "AHLA.DE": {
@@ -572,6 +634,12 @@
 "country": "United Kingdom",
 "english": "Antofagasta plc operates as a mining company. It operates through Los Pelambres, Centinela, Antucoya, Zaldívar, Exploration and Evaluation, and Transport Division segments. The company produces copper cathodes and copper concentrates; molybdenum concentrates; and gold and silver by-products.",
 "industry": "Copper",
+"short": {
+"about": "Fördert vor allem Kupfer, dazu Gold und das Metall Molybdän. Die Firma stammt aus Chile.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Antofagasta_plc"
+},
 "wikipedia": {
 "about": "Antofagasta plc ist ein chilenischer Bergbaukonzern mit Sitz in Großbritannien. Das Unternehmen fördert überwiegend Kupfer, daneben aber auch Molybdän und Gold. Es ist an der London Stock Exchange börsennotiert und im FTSE 100 Index gelistet.",
 "aboutLang": "de",
@@ -583,6 +651,12 @@
 "country": "Germany",
 "english": "ATOSS Software SE, together with its subsidiaries, offers technology and consulting solutions for professional workforce management and demand optimized personnel deployment in Germany, Austria, Switzerland, Netherlands, Romania, and internationally.",
 "industry": "Software - Application",
+"short": {
+"about": "Verkauft Software, mit der Firmen planen, wer wann arbeitet.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Atoss"
+},
 "wikipedia": {
 "about": "Die ATOSS Software SE ist ein deutsches Unternehmen, das Technologie- und Beratungslösungen für Personaleinsatz anbietet.",
 "aboutLang": "de",
@@ -604,6 +678,11 @@
 "english": "Atalaya Mining Copper, S.A., together with its subsidiaries, engages in the mineral exploration and development in Spain. The company's flagship property is the Proyecto Riotinto, an open-pit copper mine located in the Andalusia region of Spain. It explores for copper concentrates, silver by-products, and gold.",
 "german": "Das Unternehmen ist in Spanien in der Mineralexploration und -erschließung tätig. Das Flaggschiff des Unternehmens ist die Kupfermine Proyecto Riotinto, die sich in der spanischen Region Andalusien befindet. Das Unternehmen sucht nach Kupferkonzentraten, Silber-Nebenprodukten und Gold.",
 "industry": "Copper",
+"short": {
+"about": "Betreibt eine große Kupfermine in Andalusien im Süden Spaniens.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "BHP.L": {
@@ -665,6 +744,11 @@
 "english": "Cadeler plc, together with its subsidiaries, operates as an offshore wind installation vessel contractor in Denmark, the United Kingdom, Germany, Poland, rest of Europe, the United States, and Taiwan.",
 "german": "Das Unternehmen ist als Offshore-Windinstallationsschiffunternehmer in Dänemark, Großbritannien, Deutschland, Polen, Resteuropa, den Vereinigten Staaten und Taiwan tätig.",
 "industry": "Engineering & Construction",
+"short": {
+"about": "Baut mit Spezialschiffen Windräder auf dem Meer auf.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "CHG.DE": {
@@ -672,6 +756,11 @@
 "english": "CHAPTERS Group AG, together with its subsidiaries, provides various software solutions. It also provides electronic gate and door systems, as well as barriers, fire, and smoke protection systems, as well as engages in the field of refrigeration and air conditioning technology, and air purification.",
 "german": "Das Unternehmen bietet verschiedene Softwarelösungen an. Darüber hinaus bietet das Unternehmen elektronische Tor- und Türsysteme sowie Barrieren, Feuer- und Rauchschutzsysteme sowie im Bereich der Kälte- und Klimatechnik sowie der Luftreinigung an.",
 "industry": "Software - Application",
+"short": {
+"about": "Verkauft Software für verschiedene Zwecke. Dazu kommen Tore, Türen, Brandschutz und Klimatechnik.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "CIRSA.MC": {
@@ -684,6 +773,12 @@
 "country": "Belgium",
 "english": "Cmb.Tech NV engages in marine transportation business in Belgium. It operates through three divisions: Marine, H2 Infra, and H2 Industry.",
 "industry": "Oil & Gas Midstream",
+"short": {
+"about": "Transportiert Öl über das Meer und besitzt dafür eine Flotte großer Tankschiffe.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/CMB.TECH"
+},
 "wikipedia": {
 "about": "CMB.TECH, vor dem 1. Oktober 2024 Euronav genannt, ist ein 2004 gegründetes, internationales Schifffahrtsunternehmen mit Hauptsitz in Antwerpen, das sich auf den Öltransport per Schiff konzentriert. Das Unternehmen ist Eigentümer einer Flotte von großen Öltankern. Weiterhin bereedert es Tanker von Dritten.",
 "aboutLang": "de",
@@ -788,6 +883,12 @@
 "country": "Germany",
 "english": "Deutsche Beteiligungs AG is a private equity and venture capital firm based in Frankfurt am Main, Germany. Founded in 1965, it specializes in direct and fund-of-fund investments, including expansion capital, buyouts, growth financing, and corporate spin-offs.",
 "industry": "Asset Management",
+"short": {
+"about": "Sammelt Geld von Anlegern und beteiligt sich damit an mittelgroßen Firmen, vor allem aus der Industrie.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Deutsche_Beteiligungs_AG"
+},
 "wikipedia": {
 "about": "Die Deutsche Beteiligungs AG ist eine börsennotierte deutsche Beteiligungsgesellschaft mit Sitz in Frankfurt am Main. Sie initiiert geschlossene Private-Equity-Fonds und investiert in mittelständische Unternehmen. Ein Schwerpunkt ist die Industrie.",
 "aboutLang": "de",
@@ -906,6 +1007,12 @@
 "country": "Germany",
 "english": "Drägerwerk AG & Co. KGaA operates as a medical and safety technology company worldwide. It develops, produces, and markets system solutions, devices, and services for the medical division, including emergency medicine, perioperative care, intensive care, and perinatal medicine.",
 "industry": "Medical Devices",
+"short": {
+"about": "Stellt Medizintechnik und Sicherheitstechnik her.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Dr%C3%A4gerwerk"
+},
 "wikipedia": {
 "about": "Die Drägerwerk AG & Co. KGaA, kurz Dräger, ist ein börsennotiertes Unternehmen mit Sitz in Lübeck. Es entwickelt, produziert und vertreibt Geräte und Systeme in den Bereichen Medizin- und Sicherheitstechnik.",
 "aboutLang": "de",
@@ -926,6 +1033,12 @@
 "country": "United States",
 "english": "Freeport-McMoRan Inc. engages in the mining of mineral properties in North America, South America, and Indonesia. The company primarily explores for copper, gold, molybdenum, silver, and other metals.",
 "industry": "Copper",
+"short": {
+"about": "Betreibt Bergwerke, vor allem für Kupfer.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Freeport-McMoRan"
+},
 "wikipedia": {
 "about": "Freeport-McMoRan Inc. ist ein US-amerikanisches Unternehmen der Bergbauindustrie. Der Firmensitz befindet sich in Phoenix. Die Freeport-Aktie wird seit 1988 an der New Yorker Börse gehandelt und ist im Aktienindex S&P 500 gelistet.",
 "aboutLang": "de",
@@ -983,6 +1096,12 @@
 "country": "Cyprus",
 "english": "Frontline plc, a shipping company, engages in the ownership and operation of oil and product tankers worldwide. The company owns and operates oil and product tankers, such as very large crude carriers (VLCCs), Suezmax tankers, and LR2/Aframax tankers.",
 "industry": "Oil & Gas Midstream",
+"short": {
+"about": "Transportiert Erdöl mit Schiffen.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Frontline"
+},
 "wikipedia": {
 "about": "Frontline PLC. ist ein norwegisches Unternehmen mit Sitz in Limassol, Zypern. Hauptgeschäft ist der Transport von Erdöl. 48 Prozent des Unternehmens werden von John Fredriksen über dessen Holdingunternehmen Hemen Holding Ltd. gehalten. Fredriksen fungiert als Präsident des Unternehmens.",
 "aboutLang": "de",
@@ -998,6 +1117,11 @@
 "english": "GigaCloud Technology Inc. provides end-to-end B2B ecommerce solutions for large parcel merchandise in the United States and internationally. The company offers GigaCloud Marketplace that integrates product discovery to payments and logistics tools into one easy-to-use platform.",
 "german": "Das Unternehmen bietet End-to-End-B2B-E-Commerce-Lösungen für große Paketwaren in den Vereinigten Staaten und in anderen Ländern. Das Unternehmen bietet GigaCloud Marketplace an, der die Produktentdeckung in Zahlungen und Logistiktools in eine einfach zu bedienende Plattform integriert.",
 "industry": "Software - Infrastructure",
+"short": {
+"about": "Betreibt einen Online-Marktplatz, auf dem Firmen große, sperrige Waren kaufen und liefern lassen.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "GDIG.L": {
@@ -1043,6 +1167,12 @@
 "country": "Switzerland",
 "english": "Glencore plc engages in the production, refinement, processing, storage, transport, and marketing of metals and minerals, and energy products in the Americas, Europe, Asia, Africa, and Oceania. The company operates in two segments, Marketing Activities and Industrial Activities.",
 "industry": "Other Industrial Metals & Mining",
+"short": {
+"about": "Handelt weltweit mit Rohstoffen und betreibt eigene Bergwerke.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Glencore"
+},
 "wikipedia": {
 "about": "Die Glencore plc ist die weltweit grösste im Rohstoffhandel und Bergwerksbetrieb tätige Unternehmensgruppe. Ihr operativer Hauptsitz befindet sich in Baar in der Schweiz. Der Konzern befand sich bis Mai 2011 vollständig im Privatbesitz des Managements und von Mitarbeitern in Schlüsselpositionen.",
 "aboutLang": "de",
@@ -1062,6 +1192,11 @@
 "english": "Glenveagh Properties PLC, together with its subsidiaries, engages in the construction and sale of houses and apartments for private buyers, local authorities, and the private rental sector in Ireland. It operates through Homebuilding and Partnerships segments.",
 "german": "Das Unternehmen ist im Bau und Verkauf von Häusern und Wohnungen für private Käufer, lokale Behörden und die private Vermietung in Irland tätig. Das Unternehmen ist in den Segmenten Homebuilding und Partnerships tätig.",
 "industry": "Residential Construction",
+"short": {
+"about": "Baut Häuser und Wohnungen in Irland und verkauft sie an Familien, Gemeinden und Vermieter.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "H7B.DE": {
@@ -1075,6 +1210,11 @@
 "english": "Hudbay Minerals Inc., a diversified mining company, focuses on the exploration, development, operation, and optimization of properties in North and South America. It primarily explores for copper concentrates containing copper, gold, zinc, molybdenum concentrates, and silver.",
 "german": "Das Unternehmen ist ein diversifiziertes Bergbauunternehmen. Das Unternehmen konzentriert sich auf die Exploration, Erschließung, den Betrieb und die Optimierung von Konzessionsgebieten in Nord- und Südamerika. Das Unternehmen sucht vor allem Kupferkonzentrate, die Kupfer, Gold, Zink, Molybdänkonzentrate und Silber enthalten.",
 "industry": "Copper",
+"short": {
+"about": "Fördert in Nord- und Südamerika vor allem Kupfer, dazu Gold, Silber und Zink.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "HBR.L": {
@@ -1137,6 +1277,11 @@
 "english": "Ionic Digital Inc. operates as a digital infrastructure solutions and cryptocurrency mining company. It leases digital infrastructure assets to hyperscalers, enterprise customers, and other businesses for high-performance computing and artificial intelligence cloud infrastructure.",
 "german": "Das Unternehmen ist als digitale Infrastrukturlösungen und Kryptowährungs-Mining-Unternehmen tätig. Das Unternehmen vermietet digitale Infrastrukturanlagen an Hyperskalierer, Unternehmenskunden und andere Unternehmen für Hochleistungs-Computing- und künstliche Intelligenz-Cloud-Infrastrukturen.",
 "industry": "Capital Markets",
+"short": {
+"about": "Erzeugt Kryptowährungen mit eigenen Rechnern. Außerdem vermietet die Firma Rechenzentren, etwa für künstliche Intelligenz.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "IQMX.HE": {
@@ -1144,6 +1289,11 @@
 "english": "IQM Quantum Computers Oyj builds and delivers quantum computers.",
 "german": "Das Unternehmen baut und liefert Quantencomputer.",
 "industry": "Computer Hardware",
+"short": {
+"about": "Baut Quantencomputer. Das sind neuartige Rechner für besonders schwierige Aufgaben.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "IXX.DE": {
@@ -1259,6 +1409,11 @@
 "english": "Okeanis Eco Tankers Corp., a shipping company, owns and operates tanker vessels worldwide. It operates a fleet of 16 tanker vessels comprising eight modern Suezmax tankers and eight modern VLCC tankers focusing on the transportation of crude oil. The company was incorporated in 2018 and is based in Neo Faliro, Greece.",
 "german": "Das Unternehmen ist eine Reederei. Das Unternehmen besitzt und betreibt weltweit Tankschiffe. Das Unternehmen betreibt eine Flotte von 16 Tankschiffen, bestehend aus acht modernen Suezmax-Tankschiffen und acht modernen VLCC-Tankschiffen, die sich auf den Transport von Rohöl konzentrieren. Das Unternehmen wurde 2018 gegründet und hat seinen Sitz in Neo Faliro, Griechenland.",
 "industry": "Marine Shipping",
+"short": {
+"about": "Transportiert Rohöl mit 16 eigenen Tankschiffen.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "ORC.DE": {
@@ -1367,6 +1522,12 @@
 "country": "South Africa",
 "english": "Sibanye Stillwater Limited, together with its subsidiaries, operates as a precious metals mining company in South Africa, the United States, Europe, and Australia. The company produces platinum group metals (PGMs), platinum, palladium, rhodium, ruthenium, iridium, gold, lithium, zinc, nickel, copper, and silver.",
 "industry": "Other Precious Metals & Mining",
+"short": {
+"about": "Fördert Gold, Platin und Palladium. Die Firma ist der größte Goldförderer Südafrikas.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Sibanye-Stillwater"
+},
 "wikipedia": {
 "about": "Sibanye Gold Limited ist ein südafrikanisches Bergbauunternehmen, das der größte Goldproduzent des Landes ist. Es ist ferner einer der 10 größten Goldproduzenten weltweit und derzeit der drittgrößte Platin- und Palladiumhersteller der Welt.",
 "aboutLang": "de",
@@ -1378,6 +1539,12 @@
 "country": "United States",
 "english": "Southern Copper Corporation engages in mining, exploring, smelting, and refining copper and other minerals in Mexico, the United States, Peru, Brazil, Chile, and Other American countries.",
 "industry": "Copper",
+"short": {
+"about": "Fördert vor allem Kupfer, nebenbei auch Zink, Silber und Molybdän.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Southern_Copper"
+},
 "wikipedia": {
 "about": "Die Southern Copper Corporation ist ein amerikanischer Bergbaukonzern im Besitz der Grupo México. Das Unternehmen baut vorwiegend Kupfer sowie als Nebenprodukte Molybdän, Zink und Silber ab. Im Geschäftsjahr 2015 wurden 743.000 t Kupfer gefördert.",
 "aboutLang": "de",
@@ -1406,6 +1573,11 @@
 "english": "Schaeffler AG, together with its subsidiaries, develops, manufactures, and sells components and systems for industrial applications in Europe, the Americas, China, and the Asia Pacific. It operates through E-Mobility, Powertrain and Chassis, Vehicle Lifetime Solutions, Bearings & Industrial Solutions divisions.",
 "german": "Das Unternehmen entwickelt, produziert und vertreibt Komponenten und Systeme für industrielle Anwendungen in Europa, Amerika, China und Asien-Pazifik. Das Unternehmen ist in den Bereichen E-Mobility, Powertrain und Chassis, Vehicle Lifetime Solutions, Bearings & Industrial Solutions tätig.",
 "industry": "Auto Parts",
+"short": {
+"about": "Stellt Bauteile für Autos und Maschinen her, zum Beispiel Lager, Antriebe und Fahrwerksteile.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "SIE.DE": {
@@ -1416,6 +1588,11 @@
 "english": "SELLAS Life Sciences Group, Inc., a late-stage clinical biopharmaceutical company, focuses on the development of novel therapeutics for various cancer indications in the United States.",
 "german": "Das Unternehmen ist ein klinisches biopharmazeutisches Unternehmen im späten Stadium. Das Unternehmen konzentriert sich auf die Entwicklung neuartiger Therapeutika für verschiedene Krebsindikationen in den USA.",
 "industry": "Biotechnology",
+"short": {
+"about": "Entwickelt neue Medikamente gegen Krebs. Sie werden noch an Patienten getestet.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "SLV": {
@@ -1433,12 +1610,23 @@
 "english": "Stabilus SE, together with its subsidiaries, engages in the development, production, and distribution of gas springs, dampers, electromechanical damper opening systems, vibration isolation products, and industrial components in Germany, other European countries, the Middle East, Africa, North America, South America, the Asia-Pacific, and internationally.",
 "german": "Das Unternehmen ist in der Entwicklung, Produktion und Vertrieb von Gasfedern, Dämpfern, elektromechanischen Dämpferöffnungssystemen, Schwingungsisolierungsprodukten und industriellen Komponenten in Deutschland, anderen europäischen Ländern, dem Nahen Osten, Afrika, Nordamerika, Südamerika, dem Asien-Pazifik und in anderen Ländern tätig.",
 "industry": "Specialty Industrial Machinery",
+"short": {
+"about": "Stellt Gasfedern und Dämpfer her. Sie helfen zum Beispiel, Klappen leicht zu öffnen, und fangen Schwingungen ab.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "STO3.DE": {
 "country": "Germany",
 "english": "Sto SE & Co. KGaA manufactures and sells products, components, and functional systems for building coatings and energy-efficient building solutions in Europe, and internationally.",
 "industry": "Building Products & Equipment",
+"short": {
+"about": "Stellt Farben, Putze und Lacke her. Dazu kommen Dämmungen für Hauswände.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Sto"
+},
 "wikipedia": {
 "about": "Die Sto SE & Co. KGaA mit Sitz in Weizen, einem Stadtteil von Stühlingen im Landkreis Waldshut in Baden-Württemberg, ist ein Hersteller von Farben, Putzen, Lacken und Beschichtungssystemen sowie Wärmedämmverbundsystemen.",
 "aboutLang": "de",
@@ -1456,6 +1644,12 @@
 "country": "Canada",
 "english": "Teck Resources Limited engages in research, exploration, development, processing, smelting, refining, and reclamation of mineral properties in Asia, the Americas, and Europe. It operates through Copper and Zinc segments. The company offers copper, zinc, and lead concentrates, as well as refined zinc, lead, and silver.",
 "industry": "Copper",
+"short": {
+"about": "Betreibt Bergwerke, vor allem für Kupfer. Die Firma stammt aus Kanada.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Teck_Resources"
+},
 "wikipedia": {
 "about": "Teck Resources Ltd. ist ein Bergbauunternehmen aus Kanada mit Unternehmenssitz in Vancouver. Es beschäftigt 11.000 Mitarbeiter und ist an der Toronto Stock Exchange im Aktienindex S&P/TSX 60 notiert.",
 "aboutLang": "de",
@@ -1468,6 +1662,11 @@
 "english": "Trekor Metals Limited, a mining company, acquires and develops mineral properties. It explores for copper, molybdenum, gold, niobium, and silver deposits. The company's principal assets consist of 100% owned the Gibraltar mine located in south-central British Columbia; and the Florence Copper project in Arizona.",
 "german": "Das Unternehmen ist ein Bergbauunternehmen. Das Unternehmen erwirbt und entwickelt Mineralkonzessionsgebiete. Das Unternehmen sucht nach Kupfer-, Molybdän-, Gold-, Niob- und Silbervorkommen. Die Hauptaktiva des Unternehmens bestehen zu 100 % aus der Gibraltar-Mine in Süd-Zentral-British Columbia und dem Projekt Florence Copper in Arizona.",
 "industry": "Copper",
+"short": {
+"about": "Fördert und sucht Kupfer und andere Metalle. Die wichtigste Mine liegt in Kanada, ein weiteres Projekt in Arizona.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "TKE.DE": {
@@ -1481,6 +1680,11 @@
 "english": "TeamViewer SE, together with its subsidiaries, provides remote connectivity solutions worldwide.",
 "german": "Das Unternehmen bietet weltweit Remote Connectivity-Lösungen an.",
 "industry": "Software - Application",
+"short": {
+"about": "Bietet Software, mit der man andere Computer aus der Ferne steuert.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "TRMD-A.CO": {
@@ -1679,6 +1883,12 @@
 "country": "Germany",
 "english": "secunet Security Networks Aktiengesellschaft operates as a cybersecurity company in Germany and internationally. It operates in Public Sector and Business Sector segments.",
 "industry": "Software - Infrastructure",
+"short": {
+"about": "Schützt Computer und Daten von Kunden vor Angriffen.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Secunet_Security_Networks"
+},
 "wikipedia": {
 "about": "Die secunet Security Networks AG ist ein börsennotiertes IT-Unternehmen mit Hauptsitz in Essen. Das Unternehmen bietet seinen Kunden Lösungen, Produkte und Dienstleistungen im Bereich der IT-Sicherheit.",
 "aboutLang": "de",
@@ -1691,6 +1901,11 @@
 "english": "Yubico AB (publ) provides authentication solutions for use in computers, networks, and online services. It provides YubiKey 5, YubiKey 5 FIPS, YubiKey Bio, and security key series hardware products.",
 "german": "Das Unternehmen bietet Authentifizierungslösungen für den Einsatz in Computern, Netzwerken und Online-Diensten. Das Unternehmen stellt YubiKey 5, YubiKey 5 FIPS, YubiKey Bio und Sicherheitsschlüssel-Hardware-Produkte zur Verfügung.",
 "industry": "Software - Infrastructure",
+"short": {
+"about": "Stellt kleine Sicherheitsschlüssel her, mit denen man sich an Computern und bei Diensten im Internet anmeldet.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 }
 }

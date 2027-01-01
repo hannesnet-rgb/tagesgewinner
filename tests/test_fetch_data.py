@@ -251,6 +251,13 @@ def test_etf_description(name, stocks, expected):
     assert fd.describe_etf(name, stocks) == expected
 
 
+@pytest.mark.parametrize("text, good", [
+    ("Stellt Stecker für Handys her.", True), ("Herstellt Stecker für Handys.", False),
+    ("The company makes connectors.", False), ("", False), (None, False), ("x" * 300, False)])
+def test_acceptable_short_text(text, good):
+    assert shorten.acceptable(text) is good
+
+
 def test_shortening_keeps_source_and_rejects_bad_answers(monkeypatch, tmp_path):
     stocks = [{"symbol": s, "name": s, "about": "lang"} for s in "ABC"]
     (tmp_path / "usa.json").write_text(json.dumps({"stocks": stocks}))
@@ -261,7 +268,8 @@ def test_shortening_keeps_source_and_rejects_bad_answers(monkeypatch, tmp_path):
     for module in (shorten, translate):
         monkeypatch.setattr(module, "DATA_DIR", tmp_path)
     monkeypatch.setattr(shorten, "COMPANY_CACHE", tmp_path / "cache.json")
-    monkeypatch.setattr(shorten, "ask", lambda texts: {"A": "Baut Roboter für Lagerhallen.", "B": "x" * 500})
+    monkeypatch.setattr(shorten, "ask", lambda text: "Baut Roboter für Lagerhallen." if text == "Lang." else "x" * 500)
+    monkeypatch.setattr(sys, "argv", ["shorten.py"])
     assert shorten.main() == 0
     a, b, c = json.loads((tmp_path / "usa.json").read_text())["stocks"]
     assert a["about"] == "Baut Roboter für Lagerhallen." and a["aboutUrl"] == wiki["aboutUrl"]
