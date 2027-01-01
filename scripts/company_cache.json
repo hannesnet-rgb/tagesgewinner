@@ -651,7 +651,8 @@
 "CDLR.OL": {
 "country": "United Kingdom",
 "english": "Cadeler plc, together with its subsidiaries, operates as an offshore wind installation vessel contractor in Denmark, the United Kingdom, Germany, Poland, rest of Europe, the United States, and Taiwan.",
-"industry": "Engineering & Construction"
+"industry": "Engineering & Construction",
+"wikipedia": null
 },
 "CHG.DE": {
 "country": "Germany",
@@ -1117,7 +1118,8 @@
 "IOND": {
 "country": "United States",
 "english": "Ionic Digital Inc. operates as a digital infrastructure solutions and cryptocurrency mining company. It leases digital infrastructure assets to hyperscalers, enterprise customers, and other businesses for high-performance computing and artificial intelligence cloud infrastructure.",
-"industry": "Capital Markets"
+"industry": "Capital Markets",
+"wikipedia": null
 },
 "IQMX.HE": {
 "country": "Finland",
@@ -1344,12 +1346,24 @@
 "SBSW": {
 "country": "South Africa",
 "english": "Sibanye Stillwater Limited, together with its subsidiaries, operates as a precious metals mining company in South Africa, the United States, Europe, and Australia. The company produces platinum group metals (PGMs), platinum, palladium, rhodium, ruthenium, iridium, gold, lithium, zinc, nickel, copper, and silver.",
-"industry": "Other Precious Metals & Mining"
+"industry": "Other Precious Metals & Mining",
+"wikipedia": {
+"about": "Sibanye Gold Limited ist ein südafrikanisches Bergbauunternehmen, das der größte Goldproduzent des Landes ist. Es ist ferner einer der 10 größten Goldproduzenten weltweit und derzeit der drittgrößte Platin- und Palladiumhersteller der Welt.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Sibanye-Stillwater"
+}
 },
 "SCCO": {
 "country": "United States",
 "english": "Southern Copper Corporation engages in mining, exploring, smelting, and refining copper and other minerals in Mexico, the United States, Peru, Brazil, Chile, and Other American countries.",
-"industry": "Copper"
+"industry": "Copper",
+"wikipedia": {
+"about": "Die Southern Copper Corporation ist ein amerikanischer Bergbaukonzern im Besitz der Grupo México. Das Unternehmen baut vorwiegend Kupfer sowie als Nebenprodukte Molybdän, Zink und Silber ab. Im Geschäftsjahr 2015 wurden 743.000 t Kupfer gefördert.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Southern_Copper"
+}
 },
 "SDCI": {
 "bonds": 0.0286,
@@ -1418,7 +1432,13 @@
 "TECK": {
 "country": "Canada",
 "english": "Teck Resources Limited engages in research, exploration, development, processing, smelting, refining, and reclamation of mineral properties in Asia, the Americas, and Europe. It operates through Copper and Zinc segments. The company offers copper, zinc, and lead concentrates, as well as refined zinc, lead, and silver.",
-"industry": "Copper"
+"industry": "Copper",
+"wikipedia": {
+"about": "Teck Resources Ltd. ist ein Bergbauunternehmen aus Kanada mit Unternehmenssitz in Vancouver. Es beschäftigt 11.000 Mitarbeiter und ist an der Toronto Stock Exchange im Aktienindex S&P/TSX 60 notiert.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Teck_Resources"
+}
 },
 "TGB": {
 "country": "Canada",
