@@ -539,7 +539,9 @@ class CompanyLookup:
                 print(f"  Wikipedia pausiert bis zum nächsten Lauf: {error!r}")
         result = {"business": describe_industry(entry.get("industry"), entry.get("english") or ""),
                   "country": german_country(entry.get("country"))}
-        if entry.get("wikipedia"):
+        if entry.get("short"):  # siehe shorten.py
+            result.update(entry["short"])
+        elif entry.get("wikipedia"):
             result.update(entry["wikipedia"])
         elif entry.get("german"):
             result.update(about=entry["german"], aboutSource=TRANSLATED_SOURCE, aboutLang="de")

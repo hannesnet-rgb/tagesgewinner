@@ -12,6 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import fetch_data as fd  # noqa: E402
+import shorten  # noqa: E402
 import translate  # noqa: E402
 from industries import INDUSTRIES  # noqa: E402
 
@@ -248,6 +249,25 @@ def test_wikipedia_stops_after_the_first_refusal(monkeypatch, tmp_path):
     ("Rätselhafter Fonds", None, None)])
 def test_etf_description(name, stocks, expected):
     assert fd.describe_etf(name, stocks) == expected
+
+
+def test_shortening_keeps_source_and_rejects_bad_answers(monkeypatch, tmp_path):
+    stocks = [{"symbol": s, "name": s, "about": "lang"} for s in "ABC"]
+    (tmp_path / "usa.json").write_text(json.dumps({"stocks": stocks}))
+    wiki = {"about": "Lang.", "aboutSource": "Wikipedia", "aboutUrl": "https://de.wikipedia.org/wiki/A", "aboutLang": "de"}
+    base = {"industry": "Gold", "country": "China"}
+    (tmp_path / "cache.json").write_text(json.dumps({
+        "A": {**base, "wikipedia": wiki}, "B": {**base, "wikipedia": None, "english": "Makes things."}, "C": base}))
+    for module in (shorten, translate):
+        monkeypatch.setattr(module, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(shorten, "COMPANY_CACHE", tmp_path / "cache.json")
+    monkeypatch.setattr(shorten, "ask", lambda texts: {"A": "Baut Roboter für Lagerhallen.", "B": "x" * 500})
+    assert shorten.main() == 0
+    a, b, c = json.loads((tmp_path / "usa.json").read_text())["stocks"]
+    assert a["about"] == "Baut Roboter für Lagerhallen." and a["aboutUrl"] == wiki["aboutUrl"]
+    assert a["aboutSource"] == "Wikipedia, mit KI gekürzt"
+    assert b["about"] == c["about"] == "lang"
+    assert fd.CompanyLookup(tmp_path / "cache.json").profile("A", "A")["about"] == a["about"]
 
 
 def test_translation_updates_app_and_cache(monkeypatch, tmp_path):

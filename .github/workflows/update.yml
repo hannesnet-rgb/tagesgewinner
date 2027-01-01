@@ -15,6 +15,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  models: read
 
 concurrency:
   group: update-and-deploy
@@ -46,7 +47,14 @@ jobs:
         timeout-minutes: 15
         run: python scripts/fetch_data.py
 
-      # Nur bei neuen Firmen. Scheitert etwas, bleibt deren Text vorerst englisch.
+      - name: Firmenbeschreibungen kürzen
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/shorten.py
+
+      # Ersatz, falls das Kürzen nicht klappt. Scheitert auch das, bleibt deren Text vorerst englisch.
       - name: Offene Übersetzungen zählen
         id: open
         continue-on-error: true
