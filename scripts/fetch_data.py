@@ -295,7 +295,17 @@ def load_fx() -> dict[str, float]:
     """Wechselkurse: Einheiten der Währung je Euro."""
     currencies = ["USD", "GBP", "CHF", "SEK", "NOK", "DKK", "PLN", "JPY", "HKD",
                   "CNY", "KRW", "TWD", "INR", "SGD"]
-    histories = load_histories([f"EUR{c}=X" for c in currencies], period="5d")
+    symbols = [f"EUR{c}=X" for c in currencies]
+    histories = load_histories(symbols, period="5d")
+    # yfinance verliert beim gleichzeitigen Laden manchmal einzelne Kurse ("database is
+    # locked"). Ohne Wechselkurs fiele ein ganzes Land aus der Liste, daher ein neuer Anlauf.
+    for symbol in symbols:
+        if symbol not in histories:
+            try:
+                time.sleep(1)
+                histories |= load_histories([symbol], period="5d")
+            except Exception as error:
+                print(f"  {symbol} erneut fehlgeschlagen: {error!r}")
     rates = {"EUR": 1.0}
     for currency in currencies:
         points = histories.get(f"EUR{currency}=X")

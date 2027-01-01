@@ -258,6 +258,24 @@ def test_acceptable_short_text(text, good):
     assert shorten.acceptable(text) is good
 
 
+def test_missing_exchange_rate_is_loaded_again(monkeypatch):
+    calls = []
+
+    def histories(symbols, period):
+        calls.append(symbols)
+        return {s: [["2027-01-01", 8.0]] for s in symbols if len(calls) > 1 or s != "EURCNY=X"}
+    monkeypatch.setattr(fd, "load_histories", histories)
+    monkeypatch.setattr(fd.time, "sleep", lambda seconds: None)
+    assert fd.load_fx()["CNY"] == 8.0
+    assert calls[1:] == [["EURCNY=X"]]
+
+
+def test_fix_german():
+    assert (shorten.fix_german("Herstellt Grundstoffe für Batterien. Diese stecken in Autos.")
+            == "Stellt Grundstoffe für Batterien her. Diese stecken in Autos.")
+    assert shorten.fix_german("Baut Roboter.") == "Baut Roboter."
+
+
 def test_shortening_keeps_source_and_rejects_bad_answers(monkeypatch, tmp_path):
     stocks = [{"symbol": s, "name": s, "about": "lang"} for s in "ABC"]
     (tmp_path / "usa.json").write_text(json.dumps({"stocks": stocks}))

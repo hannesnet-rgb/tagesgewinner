@@ -68,7 +68,12 @@ def ask(text: str) -> str:
         "model": MODEL, "stream": False, "think": False, "options": {"temperature": 0.2, "num_predict": 120},
         "messages": [*messages, {"role": "user", "content": text}]})
     response.raise_for_status()
-    return " ".join(response.json()["message"]["content"].split()).strip('"„“')
+    return fix_german(" ".join(response.json()["message"]["content"].split()).strip('"„“'))
+
+
+def fix_german(text: str) -> str:
+    """Das Modell trennt "herstellen" oft nicht: "Herstellt Stecker." """
+    return re.sub(r"^Herstellt ([^.]+)", r"Stellt \1 her", text)
 
 
 def main() -> int:
