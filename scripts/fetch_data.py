@@ -712,18 +712,40 @@ def story_words(title: str) -> frozenset[str]:
 MARKET_WORDS = re.compile(
     r"aktie|börse|\bdax\b|dow\b|nasdaq|s&p|nikkei|stoxx|ftse|wall street|anleihe|rendite|zins|gold"
     r"|silber|kupfer|ölpreis|rohstoff|bitcoin|dollar|devisen|\betf|kurs|fed\b|ezb|notenbank|anleger"
-    r"|dividende|quartal|gewinn|umsatz|übernahme|börsengang", re.IGNORECASE)
+    r"|dividende|quartal|gewinn|übernahme|börsengang", re.IGNORECASE)
 
 
 def group_stories(items: list[dict]) -> list[list[dict]]:
     """Fasst Meldungen zum selben Ereignis zusammen, auch aus verschiedenen Redaktionen.
 
-    Verglichen werden die Überschriften. Seltene Wörter zählen mehr als häufige.
+    Verglichen werden die Überschriften, bei genügend Treffern auch mit Kurztext.
+    Seltene Wörter zählen mehr als häufige.
     """
-    words = [story_words(item["title"]) for item in items]
-    frequency = Counter(word for group in words for word in group)
-    weight = {w: math.log((len(items) + 1) / n) for w, n in frequency.items()}
-    total = [sum(weight[w] for w in group) for group in words]
+    def similarity(texts: list[str]):
+        words = [story_words(text) for text in texts]
+        frequency = Counter(word for group in words for word in group)
+        weight = {w: math.log((len(items) + 1) / n) for w, n in frequency.items()}
+        total = [sum(weight[w] for w in group) for group in words]
+
+        def compare(a: int, b: int) -> tuple[int, float]:
+            shared = words[a] & words[b]
+            smaller = min(total[a], total[b])
+            return len(shared), sum(weight[w] for w in shared) / smaller if smaller > 0 else 0
+        return compare
+
+    by_title = similarity([item["title"] for item in items])
+    by_text = similarity([f"{item['title']} {item.get('summary') or ''}" for item in items])
+
+    def same_event(a: int, b: int) -> bool:
+        if title_words(items[a]["title"]) == title_words(items[b]["title"]):
+            return True
+        count, share = by_title(a, b)
+        if count < 2:  # sonst verschmelzen etwa zwei Kriege mit ähnlichem Vokabular
+            return False
+        if share >= 0.42 or (count >= 3 and share >= 0.34):
+            return True
+        count, share = by_text(a, b)
+        return count >= 4 and share >= 0.26
 
     parent = list(range(len(items)))
 
@@ -734,12 +756,7 @@ def group_stories(items: list[dict]) -> list[list[dict]]:
 
     for a in range(len(items)):
         for b in range(a):
-            shared = words[a] & words[b]
-            smaller = min(total[a], total[b])
-            same_title = title_words(items[a]["title"]) == title_words(items[b]["title"])
-            if same_title or (len(shared) >= 2 and smaller > 0 and (
-                    sum(weight[w] for w in shared) / smaller
-                    >= (0.34 if len(shared) >= 3 else 0.42))):
+            if same_event(a, b):
                 parent[root(a)] = root(b)
 
     groups: dict[int, list[dict]] = {}

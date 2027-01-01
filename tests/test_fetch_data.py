@@ -122,6 +122,19 @@ def test_same_event_from_several_sources_becomes_one_story():
     assert second["title"] == "Bundestag streitet über die Rente"
 
 
+def test_summaries_reveal_the_same_event():
+    a = {**news("Tabak-Kaufverbot für jüngere Jahrgänge in Großbritannien", "https://t.example/1", source="T"),
+         "summary": "Ein Gesetz ist in Kraft getreten, mit dem eine rauchfreie Gesellschaft entstehen soll."}
+    b = {**news('Für "rauchfreie Generation": Großbritannien führt neues Tabak-Verkaufsverbot ein',
+                "https://n.example/1", "wirtschaft", source="N"),
+         "summary": "Wer jünger als 18 ist, darf nie Zigaretten kaufen. Das Verbot tritt jetzt in Kraft."}
+    c = {**news("Kiew meldet sechs Tote bei Angriffen", "https://t.example/2", source="T"),
+         "summary": "Trotz Waffenruhe gab es neue Angriffe."}
+    d = {**news("Gazastreifen: Mindestens 15 Tote", "https://z.example/2", source="Z"),
+         "summary": "Trotz Waffenruhe gibt es dort immer wieder Angriffe."}
+    assert len(fd.select_news([a, b, c, d], NOW)) == 3
+
+
 def test_same_address_counts_once_with_more_specific_category():
     items = [news("Ein Artikel", "https://a.example/1?utm_source=x", "wirtschaft"),
              news("Anderer Titel", "https://www.a.example/1#top", "maerkte", hours=2)]
