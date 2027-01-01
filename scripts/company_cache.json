@@ -584,6 +584,11 @@
 "english": "Ecopro Materials Co., Ltd., together with its subsidiaries, produces precursor materials for nickel-based anode materials for secondary batteries in South Korea. Its products are used in power tools, electric vehicles, e-bikes, V/C, drones, and electric energy storage systems.",
 "german": "Das Unternehmen produziert Ausgangsmaterialien für Nickel-basierte Anodenmaterialien für Sekundärbatterien in Südkorea. Seine Produkte werden in Elektrowerkzeugen, Elektrofahrzeugen, E-Bikes, V/C, Drohnen und elektrischen Energiespeichern eingesetzt.",
 "industry": "Electrical Equipment & Parts",
+"short": {
+"about": "Stellt Grundstoffe für Batterien her. Diese werden in E-Autos und anderen elektrischen Geräten benutzt.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
 "wikipedia": null
 },
 "49V.DE": {
