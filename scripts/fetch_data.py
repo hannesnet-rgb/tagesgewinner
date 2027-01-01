@@ -25,6 +25,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import yfinance as yf
+from yfinance.data import YfData
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "app" / "data"
@@ -105,6 +106,11 @@ HOME_COUNTRIES = {"deutschland": {"Germany"}, "europa": EUROPE, "asien": ASIA}
 # Deutsche Indexwerte, deren rechtlicher Sitz im Ausland liegt.
 GERMAN_EXCEPTIONS = {"AIR.DE", "QIA.DE"}
 
+# Yahoo führt manche Rohstoff- und Indexfonds als Aktie.
+FUND_NAME = re.compile(
+    r"\b(ETF|ETC|ETN|UCITS|iShares)\b|\bPhysical\b.*\bTrust\b|\b(Bitcoin|Ethereum) Trust\b",
+    re.IGNORECASE)
+
 # London notiert in Pence.
 MINOR_UNITS = {"GBp": ("GBP", 100), "GBX": ("GBP", 100)}
 
@@ -114,10 +120,14 @@ RSS_FEEDS = [
     ("n-tv", "https://www.n-tv.de/wirtschaft/rss"),
     ("finanzen.net", "https://www.finanzen.net/rss/news"),
 ]
-YAHOO_NEWS_SYMBOLS = ["^GDAXI", "^STOXX50E", "^GSPC", "^N225"]
+# Yahoo liefert zu diesen Werten deutschsprachige Meldungen, meist von dpa-AFX.
+YAHOO_NEWS_URL = "https://query2.finance.yahoo.com/v1/finance/search"
+YAHOO_NEWS_SYMBOLS = ["^GDAXI", "^MDAXI", "^STOXX50E", "^GSPC", "^DJI", "^IXIC",
+                      "^N225", "^HSI", "EURUSD=X", "GC=F"]
+NEWS_BLOCKED_SOURCES = {"BeInCrypto"}  # Krypto statt Börse
 NEWS_MAX = 40
 NEWS_MAX_PER_SOURCE = 15
-NEWS_MAX_AGE_DAYS = 4
+NEWS_MAX_AGE_DAYS = 5
 
 
 # ---------------------------------------------------------------------------
@@ -267,6 +277,7 @@ def parse_quote(raw: dict, fx: dict[str, float]) -> dict | None:
 
 def passes_filter(quote: dict, market: dict) -> bool:
     return (quote["change"] > 0
+            and not FUND_NAME.search(quote["name"])
             and quote["price_eur"] >= market["min_price"]
             and quote["cap_eur"] >= market["min_cap"]
             and quote["turnover_eur"] >= market["min_turnover"])
@@ -455,18 +466,22 @@ def load_rss(source: str, url: str) -> list[dict]:
 
 
 def parse_yahoo_news(raw: dict) -> dict | None:
-    content = raw.get("content") or {}
-    link = content.get("canonicalUrl") or content.get("clickThroughUrl") or {}
-    title, url = content.get("title"), link.get("url")
-    try:
-        published = datetime.fromisoformat((content.get("pubDate") or "").replace("Z", "+00:00"))
-    except ValueError:
+    title, url, stamp = raw.get("title"), raw.get("link"), number(raw.get("providerPublishTime"))
+    if not title or not url or not stamp:
         return None
-    if not title or not url or published.tzinfo is None:
-        return None
-    source = (content.get("provider") or {}).get("displayName") or "Yahoo Finance"
-    return {"title": title.strip(), "source": source, "url": url,
-            "published": published, "lang": "en"}
+    return {"title": " ".join(title.split()),
+            "source": raw.get("publisher") or "Yahoo Finance",
+            "url": url,
+            "published": datetime.fromtimestamp(stamp, timezone.utc),
+            "lang": "de" if "//de." in url else "en"}
+
+
+def load_yahoo_news(symbol: str) -> list[dict]:
+    response = YfData().get(YAHOO_NEWS_URL, params={
+        "q": symbol, "newsCount": 10, "quotesCount": 0, "lang": "de-DE", "region": "DE"})
+    response.raise_for_status()
+    parsed = (parse_yahoo_news(raw) for raw in response.json().get("news") or [])
+    return [item for item in parsed if item]
 
 
 def select_news(items: list[dict], now: datetime) -> list[dict]:
@@ -476,6 +491,7 @@ def select_news(items: list[dict], now: datetime) -> list[dict]:
         title_key = re.sub(r"\W+", "", item["title"].lower())
         if (not item["url"].startswith(("https://", "http://"))
                 or not oldest <= item["published"] <= newest
+                or item["source"] in NEWS_BLOCKED_SOURCES
                 or title_key in seen or item["url"] in seen
                 or per_source.get(item["source"], 0) >= NEWS_MAX_PER_SOURCE):
             continue
@@ -496,8 +512,9 @@ def build_news(now: datetime) -> dict:
             warn(f"RSS-Feed {url} nicht lesbar: {error!r}")
     for symbol in YAHOO_NEWS_SYMBOLS:
         try:
-            found = [parse_yahoo_news(raw) for raw in yf.Ticker(symbol).get_news(count=10)]
-            items += [item for item in found if item]
+            found = retry(lambda: load_yahoo_news(symbol), attempts=2, wait=2)
+            print(f"  Yahoo {symbol}: {len(found)} Meldungen")
+            items += found
         except Exception as error:
             warn(f"Yahoo-Nachrichten zu {symbol} nicht abrufbar: {error!r}")
     selected = select_news(items, now)

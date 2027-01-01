@@ -36,9 +36,14 @@ Weitere Regeln:
 
 - Nur Hauptbörsen (Xetra, London, NYSE, Nasdaq, Tokio usw.), kein US-Freiverkehr.
 - In Deutschland, Europa und Asien zählt der Firmensitz. Apple auf Xetra erscheint also nicht unter Deutschland. Ausnahmen wie Airbus stehen in `GERMAN_EXCEPTIONS`.
+- Fonds, die Yahoo als Aktie führt, werden am Namen erkannt und entfernt.
 - Europa enthält auch deutsche Aktien.
 - Mehrere Aktiengattungen einer Firma erscheinen einmal.
 - Weicht die gemeldete Veränderung um mehr als 10 Prozentpunkte vom Kursverlauf ab, fliegt der Wert heraus. Das fängt Datenfehler nach Aktiensplits ab.
+
+## Nachrichten
+
+Quellen sind Yahoo Finance (deutschsprachig, meist dpa-AFX) und die RSS-Feeds in `RSS_FEEDS`. Fällt eine Quelle aus, steht eine Warnung im Actions-Protokoll und die übrigen werden trotzdem übernommen.
 
 ## Zeitplan
 

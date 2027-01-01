@@ -52,6 +52,13 @@ const day = (value, withYear) => new Intl.DateTimeFormat("de-DE", {
   day: "numeric", month: "short", year: withYear ? "numeric" : undefined, timeZone: "UTC",
 }).format(new Date(value + "T12:00:00Z"));
 
+// Handelstag, falls der Kurs nicht von heute ist (Feiertag, Wochenende, vor Handelsbeginn).
+function olderDay(stock) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE }).format(new Date());
+  const tradingDay = stock.history.at(-1)[0];
+  return tradingDay < today ? ` · ${day(tradingDay)}` : "";
+}
+
 function ago(value) {
   const minutes = Math.round((Date.now() - new Date(value)) / 60000);
   if (minutes < 1) return "gerade eben";
@@ -173,7 +180,7 @@ function stockCard(stock) {
   const trend = trendOf(stock.history);
   const card = el("button", "card glass",
     el("div", "row",
-      el("div", "", el("div", "name", stock.name), el("div", "ticker", `${stock.symbol} · ${stock.exchange}`)),
+      el("div", "", el("div", "name", stock.name), el("div", "ticker", `${stock.symbol} · ${stock.exchange}${olderDay(stock)}`)),
       el("div", "", el("div", "price", money(stock.price, stock.currency)), badge(stock.change))),
     sparkline(stock.history),
     el("div", "range", el("span", "", "30 Tage"), el("span", "", percent(trend))));

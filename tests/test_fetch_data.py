@@ -42,7 +42,8 @@ def test_local_currency_is_converted_before_filtering():
 
 @pytest.mark.parametrize("extra", [
     {"regularMarketPrice": 1.5}, {"marketCap": 100e6},
-    {"averageDailyVolume3Month": 10}, {"change": -1.0}])
+    {"averageDailyVolume3Month": 10}, {"change": -1.0},
+    {"longName": "Sprott Physical Silver Trust"}])
 def test_small_illiquid_and_falling_are_removed(extra):
     assert not fd.passes_filter(quote(**extra), fd.MARKETS["deutschland"])
 
@@ -109,10 +110,18 @@ def yahoo(monkeypatch, tmp_path):
         def __init__(self, symbol):
             self.info = {"country": countries.get(symbol)}
 
-        def get_news(self, count):
-            return [{"content": {"title": "News", "pubDate": "2026-12-30T12:00:00Z",
-                                 "canonicalUrl": {"url": "https://n.example/1"},
-                                 "provider": {"displayName": "Reuters"}}}]
+    class Response:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"news": [{"title": "News", "publisher": "dpa-AFX",
+                              "link": "https://de.finance.yahoo.com/1",
+                              "providerPublishTime": int(NOW.timestamp()) - 3600}]}
+
+    class YfData:
+        def get(self, url, params):
+            return Response()
 
     def no_rss(*_):
         raise OSError("offline")
@@ -120,6 +129,7 @@ def yahoo(monkeypatch, tmp_path):
     monkeypatch.setattr(fd.yf, "screen", screen)
     monkeypatch.setattr(fd.yf, "download", download)
     monkeypatch.setattr(fd.yf, "Ticker", Ticker)
+    monkeypatch.setattr(fd, "YfData", YfData)
     monkeypatch.setattr(fd, "load_rss", no_rss)
     monkeypatch.setattr(fd, "utc_now", lambda: NOW)
     monkeypatch.setattr(fd.time, "sleep", lambda _: None)
@@ -136,7 +146,7 @@ def test_full_run(yahoo):
     data = json.loads((folder / "deutschland.json").read_text())
     assert [s["symbol"] for s in data["stocks"]] == ["BBB.DE", "AAA.DE"]  # ohne Apple
     assert len(data["stocks"][0]["history"]) == 22
-    assert json.loads((folder / "news.json").read_text())["items"][0]["source"] == "Reuters"
+    assert json.loads((folder / "news.json").read_text())["items"][0]["source"] == "dpa-AFX"
     assert (folder / "asien.json").read_text() == "alt"  # leerer Screener überschreibt nichts
 
 
