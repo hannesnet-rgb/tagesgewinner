@@ -39,14 +39,42 @@
 },
 "stocks": 0.0
 },
+"0126Z0.KS": {
+"country": "South Korea",
+"english": "Samsung Epis Holdings Co., Ltd., a biotechnology company, manage the portfolio of biopharmaceutical products. The company was founded in 2025 and is based in Incheon, South Korea.",
+"industry": "Biotechnology"
+},
 "028670.KS": {
-"country": "South Korea"
+"country": "South Korea",
+"english": "Pan Ocean Co., Ltd., together with its subsidiaries, provides marine transportation and other related services worldwide.",
+"industry": "Marine Shipping",
+"short": {
+"about": "Bietet Schifffahrt und andere Dienste auf dem Meer an.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
+"wikipedia": null
+},
+"0358.HK": {
+"country": "China",
+"english": "Jiangxi Copper Company Limited, together with its subsidiaries, engages in mining, beneficiation, smelting, and processing of copper and gold in Chinese Mainland, China, Hong Kong, and internationally. It operates through two segments, Copper-related Industries and Gold-related Industries.",
+"industry": "Copper"
 },
 "0QF.DE": {
 "country": "United States"
 },
 "0ZC.DE": {
 "country": "United States"
+},
+"1258.HK": {
+"country": "China",
+"english": "China Nonferrous Mining Corporation Limited, an investment holding company, engages in the exploration, mining, ore processing, leaching, smelting, and sale of copper and cobalt in Zambia and the Democratic Republic of Congo. It operates through the Leaching and Smelting segments.",
+"industry": "Copper",
+"short": {
+"about": "Gräbt Kupfer und Kobalt ab. Verarbeitet das Erz und verkauft das Metall.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+}
 },
 "12DA.DE": {
 "country": "United States"
@@ -292,11 +320,53 @@
 "1YD.DE": {
 "country": "United States"
 },
+"207940.KS": {
+"country": "South Korea",
+"english": "Samsung Biologics Co.,Ltd., together with its subsidiaries engages in the manufacturing, commercializing, distributing, and selling of biopharmaceuticals products in South Korea, Europe, the United States, and internationally.",
+"industry": "Biotechnology"
+},
+"2099.HK": {
+"country": "Canada",
+"english": "China Gold International Resources Corp. Ltd., a gold and base metal mining company, acquires, explores, develops, and mines mineral resources in the People's Republic of China and Canada.",
+"industry": "Other Precious Metals & Mining"
+},
 "22UA.DE": {
 "country": "Germany"
 },
 "2315.HK": {
-"country": "China"
+"country": "China",
+"english": "Biocytogen Pharmaceuticals (Beijing) Co., Ltd., a biotechnology company, engages in the research and development of novel antibody-based drugs and pre-clinical research services in the People's Republic of China, the United States, and internationally.",
+"industry": "Biotechnology",
+"short": {
+"about": "Forscht an neuen Medikamenten mit Antikörpern. Bietet auch Vorstudien für diese Medikamente an.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
+"wikipedia": null
+},
+"2345.TW": {
+"country": "Taiwan",
+"english": "Accton Technology Corporation develops, manufactures, and sells computer network systems and wireless land area network (LAN) hardware and software products in Taiwan and internationally.",
+"industry": "Communication Equipment",
+"short": {
+"about": "Entwickelt und baut Geräte für Computer-Netzwerke.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia, mit KI gekürzt",
+"aboutUrl": "https://de.wikipedia.org/wiki/Accton"
+},
+"wikipedia": {
+"about": "Die Accton Technology Corporation ist ein Unternehmen mit Sitz in Hsinchu in Taiwan, das Geräte für Rechnernetze entwickelt und herstellt. Gegründet wurde es im Februar 1988 von einer kleinen Gruppe junger Techniker. Ungefähr 30 % der Mitarbeiter sind in der Forschung und Entwicklung tätig.",
+"aboutLang": "de",
+"aboutSource": "Wikipedia",
+"aboutUrl": "https://de.wikipedia.org/wiki/Accton"
+}
+},
+"247540.KQ": {
+"country": "South Korea",
+"english": "EcoPro BM Co., Ltd. manufactures and sells cathode materials used in batteries in the United States, Korea, Japan, China, Hungary, Malaysia, and internationally.",
+"german": "Das Unternehmen produziert und vertreibt Kathodenmaterialien, die in Batterien in den USA, Korea, Japan, China, Ungarn, Malaysia und anderen Ländern verwendet werden.",
+"industry": "Electrical Equipment & Parts",
+"wikipedia": null
 },
 "2510.T": {
 "bonds": 1.0,
@@ -385,6 +455,11 @@
 },
 "stocks": 1.0
 },
+"2899.HK": {
+"country": "China",
+"english": "Zijin Mining Group Company Limited, together with its subsidiaries, engages in exploration and extraction of metals in Mainland China and internationally.",
+"industry": "Gold"
+},
 "2FE.DE": {
 "country": "Italy"
 },
@@ -469,11 +544,37 @@
 "301550.SZ": {
 "country": "China"
 },
+"3296.HK": {
+"country": "China",
+"english": "Huaqin Co., Ltd. engages in the research, design, manufacturing, and operation services of intelligent products in China and internationally.",
+"industry": "Consumer Electronics"
+},
+"352820.KS": {
+"country": "South Korea",
+"english": "HYBE Co., Ltd. engages in the music production, publishing, and artist development and management businesses. It is also involved in the video content, IP, games, e-commerce, management agency, education, application software development and supply, goods dealership, system software development, and content activities.",
+"industry": "Entertainment"
+},
 "3696.HK": {
-"country": "Hong Kong"
+"country": "Hong Kong",
+"english": "InSilico Medicine Cayman TopCo engages in applying artificial intelligence (AI) solutions to drug discovery and development by leveraging its proprietary platforms.",
+"industry": "Biotechnology",
+"short": {
+"about": "Nutzt künstliche Intelligenz, um neue Medikamente zu finden und zu entwickeln.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
+"wikipedia": null
 },
 "3993.HK": {
-"country": "China"
+"country": "China",
+"english": "CMOC Group Limited, together with its subsidiaries, engages in the mining, beneficiation, and smelting of base and rare metals in Asia, Africa, South America, and Europe.",
+"industry": "Other Industrial Metals & Mining",
+"short": {
+"about": "Gewinnt und verarbeitet verschiedene Metalle. Diese werden dann eingeschmolzen.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
+"wikipedia": null
 },
 "3RB0.DE": {
 "country": "United Kingdom"
@@ -511,6 +612,22 @@
 },
 "603993.SS": {
 "country": "China"
+},
+"6139.TW": {
+"country": "Taiwan",
+"english": "L&K Engineering Co., Ltd. provides turnkey engineering services in Taiwan, Hongkong, and internationally.",
+"industry": "Engineering & Construction"
+},
+"6214.TW": {
+"country": "Taiwan",
+"english": "Systex Corporation provides various IT services for enterprise and government clients in Taiwan and Asia. It operates through Financial Business Integration, Consumer Market Integration, Digital Ecosystem Integration, Commercial Software Service Integration, China Group, and Investment Department segments.",
+"industry": "Information Technology Services",
+"short": {
+"about": "Bietet verschiedene Computer-Dienstleistungen für Firmen und Behörden an.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
+"wikipedia": null
 },
 "688046.SS": {
 "country": "China"
@@ -550,6 +667,11 @@
 "aboutSource": "Yahoo Finance, mit KI gekürzt"
 },
 "wikipedia": null
+},
+"7750.TW": {
+"country": "Taiwan",
+"english": "Syntec Technology Co., Ltd. engages in the research and development, manufacturing, sales, and maintenance of industrial electronic automation controllers in Taiwan, Asia, and internationally. The company also offers design and technical service of maintenance for factory machinery automation systems.",
+"industry": "Electrical Equipment & Parts"
 },
 "8TI.DE": {
 "country": "Netherlands"
@@ -599,6 +721,17 @@
 },
 "ADS.DE": {
 "country": "Germany"
+},
+"AFFLE.NS": {
+"country": "India",
+"english": "Affle 3i Limited, together with its subsidiaries, provides mobile advertisement services through information technology and software development services for mobiles in India. It offers various solutions, such as appnext; Jampp; mDSP; MEDIASMART; newton; RevX; ultra; YouAppi; and AdColony.",
+"industry": "Advertising Agencies",
+"short": {
+"about": "Bietet Dienste für Werbung auf Mobiltelefonen an. Entwickelt dafür auch spezielle Software.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
+"wikipedia": null
 },
 "AGLT": {
 "country": "United States",
@@ -684,6 +817,11 @@
 "aboutSource": "Yahoo Finance, mit KI gekürzt"
 },
 "wikipedia": null
+},
+"BEML.NS": {
+"country": "India",
+"english": "BEML Limited provides products and services to the mining and construction, rail and metro, power, and defense and aerospace sectors in India.",
+"industry": "Conglomerates"
 },
 "BHP.L": {
 "country": "Australia"
@@ -1424,6 +1562,11 @@
 },
 "PAH3.DE": {
 "country": "Germany"
+},
+"PATANJALI.NS": {
+"country": "India",
+"english": "Patanjali Foods Limited engages in the processing of oil seeds and refining crude oil for edible use in India, Africa, Europe, Australia, and internationally. The company operates through three segments: FMCG; Edible Oils; and Wind Turbine Power Generation.",
+"industry": "Packaged Foods"
 },
 "PDBC": {
 "bonds": 0.0,
