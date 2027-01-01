@@ -43,7 +43,12 @@ Weitere Regeln:
 
 ## Nachrichten
 
-Quellen sind Yahoo Finance (deutschsprachig, meist dpa-AFX) und die RSS-Feeds in `RSS_FEEDS`. Fällt eine Quelle aus, steht eine Warnung im Actions-Protokoll und die übrigen werden trotzdem übernommen.
+Drei Rubriken: Märkte & Aktien, Wirtschaft, Politik. Die Quellen stehen mit Kategorie in `RSS_FEEDS` (`scripts/fetch_data.py`), eine Zeile je Feed. Für Märkte & Aktien kommt Yahoo Finance hinzu.
+
+- **Dubletten:** Gleiche Adresse oder fast gleiche Überschrift innerhalb von 24 Stunden erscheint einmal. Steht ein Artikel in zwei Feeds, gilt Märkte vor Wirtschaft vor Politik.
+- **Ausfälle:** Je Feed höchstens 10 Sekunden Wartezeit auf eine Antwort und 25 Sekunden je Abruf. Ein defekter Feed ergibt eine Warnung im Actions-Protokoll. Fällt eine ganze Rubrik aus, bleiben ihre alten Meldungen bis zu 5 Tage stehen.
+- **Menge:** Bis zu 30 Meldungen je Rubrik, höchstens 10 je Quelle.
+- **Region:** DACH, Europa, USA oder Asien, erkannt an Orten und Institutionen in der Überschrift (`REGION_WORDS`). Ohne Treffer fehlt die Angabe.
 
 ## Zeitplan
 

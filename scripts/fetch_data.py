@@ -13,13 +13,17 @@ Aufruf: python scripts/fetch_data.py
 from __future__ import annotations
 
 import email.utils
+import html
 import json
 import math
 import re
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -114,19 +118,59 @@ FUND_NAME = re.compile(
 # London notiert in Pence.
 MINOR_UNITS = {"GBp": ("GBP", 100), "GBX": ("GBP", 100)}
 
+# Kuratierte Feeds: (Kategorie, Quelle, Region oder None, Adresse).
+# Die Reihenfolge zählt: Steht ein Artikel in zwei Feeds, gilt die obere Kategorie.
+# Die Region ist nur die Vorgabe, Ortsangaben in der Überschrift gehen vor.
 RSS_FEEDS = [
-    ("tagesschau", "https://www.tagesschau.de/wirtschaft/finanzen/index~rss2.xml"),
-    ("tagesschau", "https://www.tagesschau.de/wirtschaft/index~rss2.xml"),
-    ("n-tv", "https://www.n-tv.de/wirtschaft/rss"),
-    ("finanzen.net", "https://www.finanzen.net/rss/news"),
+    ("maerkte", "tagesschau", None, "https://www.tagesschau.de/wirtschaft/finanzen/index~rss2.xml"),
+    ("maerkte", "FAZ", None, "https://www.faz.net/rss/aktuell/finanzen/"),
+    ("maerkte", "Handelsblatt", None, "https://www.handelsblatt.com/contentexport/feed/finanzen"),
+    ("maerkte", "finanzen.net", None, "https://www.finanzen.net/rss/news"),
+
+    ("wirtschaft", "tagesschau", None, "https://www.tagesschau.de/wirtschaft/index~rss2.xml"),
+    ("wirtschaft", "ZEIT", None, "https://newsfeed.zeit.de/wirtschaft/index"),
+    ("wirtschaft", "SPIEGEL", None, "https://www.spiegel.de/wirtschaft/index.rss"),
+    ("wirtschaft", "n-tv", None, "https://www.n-tv.de/wirtschaft/rss"),
+    ("wirtschaft", "SRF", "dach", "https://www.srf.ch/news/bnf/rss/1926"),
+
+    ("politik", "tagesschau", "dach", "https://www.tagesschau.de/inland/innenpolitik/index~rss2.xml"),
+    ("politik", "tagesschau", None, "https://www.tagesschau.de/ausland/index~rss2.xml"),
+    ("politik", "ZEIT", None, "https://newsfeed.zeit.de/politik/index"),
+    ("politik", "SPIEGEL", None, "https://www.spiegel.de/politik/index.rss"),
+    ("politik", "Deutschlandfunk", None, "https://www.deutschlandfunk.de/politikportal-100.rss"),
 ]
+NEWS_CATEGORIES = ("maerkte", "wirtschaft", "politik")
+
+# Grobe Einordnung nach Orten und Institutionen in der Überschrift. Das früheste
+# Wort entscheidet. Findet sich keines, bleibt die Meldung ohne Region.
+REGION_WORDS = {
+    "dach": r"Deutsch\w*|Berlin\w*|Bundes(?!staat)\w*|DAX|MDAX|SDAX|TecDAX|Xetra|Frankfurt\w*"
+            r"|Österreich\w*|Wien\w*|ATX|Schweiz\w*|Zürich\w*|SMI",
+    "europa": r"EU|EU-\w+|Euro(?:pa|pä|zone|raum)\w*|EZB|Brüssel\w*|EuroStoxx|Nato|Frankreichs?|Paris\w*"
+              r"|französisch\w*|Italiens?|italienisch\w*|Spaniens?|spanisch\w*|Polens?|polnisch\w*|Ungarns?"
+              r"|Niederlande\w*|Großbritanniens?|britisch\w*|London\w*|FTSE|Ukraine|ukrainisch\w*"
+              r"|Schwedens?|Norwegens?|Dänemarks?|Finnlands?|Griechenlands?|Portugals?|Belgiens?|Irlands?"
+              r"|Tschechiens?|Rumäniens?|Bulgariens?|Kroatiens?|Serbiens?",
+    "usa": r"USA?|US-\w+|Amerikas?|amerikanisch\w*|Trumps?|Washingtons?|New York\w*|Wall Street"
+           r"|Fed|Dow|Nasdaq|S&P",
+    "asien": r"Asiens?|asiatisch\w*|Chinas?|chinesisch\w*|Pekings?|Hongkongs?|Japans?|japanisch\w*"
+             r"|Tokios?|Nikkei|Indiens?|indisch\w*|(?:Süd|Nord)?Koreas?|(?:süd|nord)koreanisch\w*"
+             r"|Taiwans?|Singapurs?|Hang Seng",
+}
+REGION_PATTERNS = {key: re.compile(rf"(?<![\w-])(?:{words})(?!\w)", re.IGNORECASE if key != "usa" else 0)
+                   for key, words in REGION_WORDS.items()}
+
+FEED_TIMEOUT = 10        # Sekunden ohne Antwort
+FEED_DEADLINE = 25       # Sekunden für einen Abruf insgesamt
+FEED_MAX_BYTES = 5_000_000
+
 # Yahoo liefert zu diesen Werten deutschsprachige Meldungen, meist von dpa-AFX.
 YAHOO_NEWS_URL = "https://query2.finance.yahoo.com/v1/finance/search"
 YAHOO_NEWS_SYMBOLS = ["^GDAXI", "^MDAXI", "^STOXX50E", "^GSPC", "^DJI", "^IXIC",
                       "^N225", "^HSI", "EURUSD=X", "GC=F"]
-NEWS_BLOCKED_SOURCES = {"BeInCrypto"}  # Krypto statt Börse
-NEWS_MAX = 40
-NEWS_MAX_PER_SOURCE = 15
+NEWS_BLOCKED_SOURCES = {"BeInCrypto", "loveMONEY"}  # Krypto und Spartipps statt Börse
+NEWS_MAX_PER_CATEGORY = 30
+NEWS_MAX_PER_SOURCE = 10  # je Kategorie
 NEWS_MAX_AGE_DAYS = 5
 
 
@@ -144,7 +188,9 @@ def retry(func, attempts: int = 3, wait: float = 5):
         try:
             return func()
         except Exception as error:  # yfinance wirft sehr unterschiedliche Fehler
-            if attempt == attempts:
+            permanent = (isinstance(error, urllib.error.HTTPError)
+                         and 400 <= error.code < 500 and error.code != 429)
+            if attempt == attempts or permanent:
                 raise
             print(f"  Versuch {attempt} fehlgeschlagen ({error!r}), neuer Anlauf")
             time.sleep(wait * attempt ** 2)
@@ -442,38 +488,92 @@ def build_market(key: str, by_region: dict[str, list[dict]],
 # Nachrichten
 # ---------------------------------------------------------------------------
 
-def parse_rss(xml: bytes, source: str) -> list[dict]:
-    items = []
-    for item in ET.fromstring(xml).iter("item"):
-        title = " ".join((item.findtext("title") or "").split())
-        url = (item.findtext("link") or "").strip()
+def detect_region(title: str, default: str | None = None) -> str | None:
+    hits = [(match.start(), key) for key, pattern in REGION_PATTERNS.items()
+            if (match := pattern.search(title))]
+    return min(hits)[1] if hits else default
+
+
+def parse_date(text: str) -> datetime | None:
+    """Versteht RSS 2.0 (RFC 822) sowie Atom und RSS 1.0 (ISO 8601)."""
+    for parse in (email.utils.parsedate_to_datetime, datetime.fromisoformat):
         try:
-            published = email.utils.parsedate_to_datetime(item.findtext("pubDate") or "")
+            moment = parse(text.strip())
         except (TypeError, ValueError):
             continue
-        if published.tzinfo is None:
-            published = published.replace(tzinfo=timezone.utc)
-        if title and url:
-            items.append({"title": title, "source": source, "url": url,
-                          "published": published, "lang": "de"})
+        return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+    return None
+
+
+def parse_feed(xml: bytes, category: str, source: str, region: str | None) -> list[dict]:
+    """Liest RSS 2.0, RSS 1.0 und Atom. Unvollständige Einträge werden übergangen."""
+    items = []
+    for entry in ET.fromstring(xml.lstrip()).iter():
+        if entry.tag.rpartition("}")[2] not in ("item", "entry"):
+            continue
+        fields: dict[str, str] = {}
+        for child in entry:
+            name = child.tag.rpartition("}")[2]
+            value = "".join(child.itertext()).strip()
+            if name == "link" and not value and child.get("rel", "alternate") == "alternate":
+                value = child.get("href", "").strip()
+            if value:
+                fields.setdefault(name, value)
+        title = " ".join(html.unescape(re.sub(r"<[^>]+>", "", fields.get("title", ""))).split())
+        published = parse_date(fields.get("pubDate") or fields.get("published")
+                               or fields.get("date") or fields.get("updated") or "")
+        if title and fields.get("link") and published:
+            items.append({"title": title, "source": source, "url": fields["link"],
+                          "published": published, "lang": "de", "category": category,
+                          "region": detect_region(title, region)})
     return items
 
 
-def load_rss(source: str, url: str) -> list[dict]:
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (RSS reader)"})
-    with urllib.request.urlopen(request, timeout=20) as response:
-        return parse_rss(response.read(5_000_000), source)
+def download(url: str) -> bytes:
+    """Lädt einen Feed. Die Gesamtfrist stoppt auch Server, die nur tröpfeln."""
+    deadline = time.monotonic() + FEED_DEADLINE
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (RSS reader)",
+        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9"})
+    body = bytearray()
+    with urllib.request.urlopen(request, timeout=FEED_TIMEOUT) as response:
+        while chunk := response.read1(65536):
+            body += chunk
+            if time.monotonic() > deadline:
+                raise TimeoutError(f"länger als {FEED_DEADLINE} Sekunden")
+            if len(body) > FEED_MAX_BYTES:
+                raise ValueError("Feed ist zu groß")
+    return bytes(body)
+
+
+def load_feed(feed: tuple) -> list[dict]:
+    """Ein defekter Feed ergibt eine Warnung und eine leere Liste, nie einen Abbruch."""
+    category, source, region, url = feed
+    try:
+        found = parse_feed(retry(lambda: download(url), attempts=2, wait=2),
+                           category, source, region)
+    except Exception as error:
+        warn(f"Feed {source} ({category}) ausgelassen, {url}: {error!r}")
+        return []
+    if not found:
+        warn(f"Feed {source} ({category}) enthält keine lesbaren Meldungen: {url}")
+    else:
+        print(f"  {source} ({category}): {len(found)} Meldungen")
+    return found
 
 
 def parse_yahoo_news(raw: dict) -> dict | None:
     title, url, stamp = raw.get("title"), raw.get("link"), number(raw.get("providerPublishTime"))
     if not title or not url or not stamp:
         return None
-    return {"title": " ".join(title.split()),
+    title = " ".join(title.split())
+    return {"title": title,
             "source": raw.get("publisher") or "Yahoo Finance",
             "url": url,
             "published": datetime.fromtimestamp(stamp, timezone.utc),
-            "lang": "de" if "//de." in url else "en"}
+            "lang": "de" if "//de." in url else "en",
+            "category": "maerkte",
+            "region": detect_region(title)}
 
 
 def load_yahoo_news(symbol: str) -> list[dict]:
@@ -484,32 +584,79 @@ def load_yahoo_news(symbol: str) -> list[dict]:
     return [item for item in parsed if item]
 
 
+def url_key(url: str) -> str:
+    """Adresse ohne Protokoll, Sprungmarke und Kampagnen-Parameter."""
+    parts = urllib.parse.urlsplit(url)
+    query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query)
+             if not re.match(r"utm_|wt_|xtor|ref$|cid$", k)]
+    return (parts.netloc.lower().removeprefix("www.") + parts.path.rstrip("/")
+            + "?" + urllib.parse.urlencode(query))
+
+
+def title_words(title: str) -> frozenset[str]:
+    return frozenset(re.findall(r"\w+", title.lower())) - {"roundup", "schluss", "update"}
+
+
+def same_story(a: frozenset[str], b: frozenset[str]) -> bool:
+    """Gleiche Agenturmeldung, auch wenn eine Redaktion die Überschrift leicht ändert."""
+    shorter = min(len(a), len(b))
+    return a == b or (shorter >= 5 and len(a & b) / shorter >= 0.8)
+
+
 def select_news(items: list[dict], now: datetime) -> list[dict]:
+    """Sortiert, entfernt Dubletten und begrenzt je Kategorie und Quelle.
+
+    Bei gleichem Zeitpunkt gewinnt der frühere Eintrag der Liste, damit ein Artikel
+    aus zwei Feeds derselben Redaktion die Kategorie des oberen Feeds behält.
+    """
     oldest, newest = now - timedelta(days=NEWS_MAX_AGE_DAYS), now + timedelta(minutes=15)
-    seen, per_source, result = set(), {}, []
+    best_category: dict[str, str] = {}
+    for item in items:
+        key, rank = url_key(item["url"]), NEWS_CATEGORIES.index
+        if key not in best_category or rank(item["category"]) < rank(best_category[key]):
+            best_category[key] = item["category"]
+
+    urls: set[str] = set()
+    kept: list[tuple[datetime, frozenset[str]]] = []
+    per_category: dict[str, int] = {}
+    per_source: dict[tuple, int] = {}
+    result = []
     for item in sorted(items, key=lambda i: i["published"], reverse=True):
-        title_key = re.sub(r"\W+", "", item["title"].lower())
+        key = url_key(item["url"])
+        category = best_category[key]
+        slot = (category, item["source"])
         if (not item["url"].startswith(("https://", "http://"))
                 or not oldest <= item["published"] <= newest
                 or item["source"] in NEWS_BLOCKED_SOURCES
-                or title_key in seen or item["url"] in seen
-                or per_source.get(item["source"], 0) >= NEWS_MAX_PER_SOURCE):
+                or key in urls
+                or per_category.get(category, 0) >= NEWS_MAX_PER_CATEGORY
+                or per_source.get(slot, 0) >= NEWS_MAX_PER_SOURCE):
             continue
-        seen.update((title_key, item["url"]))
-        per_source[item["source"]] = per_source.get(item["source"], 0) + 1
-        result.append({**item, "published": iso(item["published"])})
-    return result[:NEWS_MAX]
+        words = title_words(item["title"])
+        if any(moment - item["published"] < timedelta(hours=24) and same_story(words, other)
+               for moment, other in kept):
+            continue
+        urls.add(key)
+        kept.append((item["published"], words))
+        per_category[category] = per_category.get(category, 0) + 1
+        per_source[slot] = per_source.get(slot, 0) + 1
+        result.append({**item, "category": category, "published": iso(item["published"])})
+    return result
+
+
+def previous_news(path: Path) -> list[dict]:
+    """Meldungen des letzten Laufs, als Ersatz für ausgefallene Kategorien."""
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))["items"]
+        return [{**item, "published": datetime.fromisoformat(item["published"])}
+                for item in items if item.get("category") in NEWS_CATEGORIES]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return []
 
 
 def build_news(now: datetime) -> dict:
-    items = []
-    for source, url in RSS_FEEDS:
-        try:
-            found = retry(lambda: load_rss(source, url), attempts=2, wait=2)
-            print(f"  {url}: {len(found)} Meldungen")
-            items += found
-        except Exception as error:
-            warn(f"RSS-Feed {url} nicht lesbar: {error!r}")
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        items = [item for found in pool.map(load_feed, RSS_FEEDS) for item in found]
     for symbol in YAHOO_NEWS_SYMBOLS:
         try:
             found = retry(lambda: load_yahoo_news(symbol), attempts=2, wait=2)
@@ -517,9 +664,19 @@ def build_news(now: datetime) -> dict:
             items += found
         except Exception as error:
             warn(f"Yahoo-Nachrichten zu {symbol} nicht abrufbar: {error!r}")
+    if not items:
+        raise RuntimeError("Keine einzige Nachrichtenquelle erreichbar")
+
+    missing = set(NEWS_CATEGORIES) - {item["category"] for item in items}
+    if missing:
+        warn(f"Keine neuen Meldungen für {', '.join(sorted(missing))}, alter Stand bleibt")
+        items += [i for i in previous_news(DATA_DIR / "news.json") if i["category"] in missing]
+
     selected = select_news(items, now)
     if not selected:
         raise RuntimeError("Keine aktuellen Nachrichten erhalten")
+    for category in NEWS_CATEGORIES:
+        print(f"  {category}: {sum(i['category'] == category for i in selected)} ausgewählt")
     return {"updated": iso(now), "items": selected}
 
 

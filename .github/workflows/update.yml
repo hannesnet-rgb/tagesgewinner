@@ -43,6 +43,7 @@ jobs:
       - name: Kurse und Nachrichten holen
         id: fetch
         continue-on-error: true
+        timeout-minutes: 15
         run: python scripts/fetch_data.py
 
       - name: JSON-Dateien committen

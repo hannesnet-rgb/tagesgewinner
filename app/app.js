@@ -1,6 +1,8 @@
 "use strict";
 
 const TITLES = { deutschland: "Deutschland", europa: "Europa", usa: "USA", asien: "Asien", news: "News" };
+const CATEGORIES = { maerkte: "Märkte & Aktien", wirtschaft: "Wirtschaft", politik: "Politik" };
+const REGIONS = { dach: "DACH", europa: "Europa", usa: "USA", asien: "Asien" };
 const TIMEZONE = "Europe/Berlin";
 const REFRESH_AFTER_MS = 2 * 60 * 1000;
 
@@ -9,6 +11,7 @@ const content = $("#content");
 const sheet = $("#sheet");
 const loaded = {};   // Tab -> { data, at }
 let current = null;
+let newsFilter = "alle";
 
 /* ---------- Helfer ---------- */
 
@@ -193,12 +196,40 @@ function stockCard(stock) {
 function newsCard(item) {
   const headline = el("div", "headline", item.title);
   headline.lang = item.lang || "de";
-  const card = el("a", "card glass", headline,
+  const tags = [CATEGORIES[item.category], REGIONS[item.region]].filter(Boolean);
+  const card = el("a", "card glass",
+    el("div", "tags", ...tags.map((tag) => el("span", "tag", tag))), headline,
     el("div", "source", `${item.source} · ${ago(item.published)}${item.lang === "en" ? " · Englisch" : ""}`));
   card.href = /^https?:\/\//.test(item.url) ? item.url : "#";
   card.target = "_blank";
   card.rel = "noopener noreferrer";
   return el("li", "", card);
+}
+
+function newsView(items) {
+  const list = el("div");
+  const fill = () => {
+    const shown = items.filter((item) => newsFilter === "alle" || (item.category || "maerkte") === newsFilter);
+    list.replaceChildren(shown.length
+      ? el("ul", "list", ...shown.map(newsCard))
+      : notice("Keine Meldungen", "In dieser Rubrik gibt es gerade nichts Neues."));
+  };
+  const chips = el("div", "chips", ...Object.entries({ alle: "Alle", ...CATEGORIES }).map(([key, label]) => {
+    const chip = el("button", "chip glass", label);
+    chip.type = "button";
+    chip.setAttribute("aria-pressed", String(key === newsFilter));
+    chip.addEventListener("click", () => {
+      newsFilter = key;
+      for (const other of chips.children) other.setAttribute("aria-pressed", String(other === chip));
+      chip.scrollIntoView({ inline: "center", block: "nearest" });
+      fill();
+    });
+    return chip;
+  }));
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Rubrik");
+  fill();
+  return [chips, list];
 }
 
 function openSheet(stock) {
@@ -257,7 +288,7 @@ function render(tab) {
   $("#updated").textContent = `${navigator.onLine ? "Stand" : "Offline, Stand"}: ${dateTime(data.updated)}`;
 
   if (tab === "news") {
-    content.replaceChildren(el("ul", "list", ...data.items.map(newsCard)));
+    content.replaceChildren(...newsView(data.items));
     return;
   }
   if (!data.stocks.length) {
