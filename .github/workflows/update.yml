@@ -58,7 +58,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface
-          key: opus-mt-en-de-v1
+          key: opus-mt-en-de-v2
 
       - name: Firmenbeschreibungen übersetzen
         if: steps.open.outputs.count != '0'

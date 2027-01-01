@@ -15,6 +15,9 @@ import sys
 from fetch_data import COMPANY_CACHE, DATA_DIR, MARKETS, SENTENCE_END, TRANSLATED_SOURCE, warn, write_json
 
 MODEL = "Helsinki-NLP/opus-mt-en-de"
+# Die Hauptfassung liegt nur im alten Pickle-Format vor. Dieser Stand enthält dieselben
+# Gewichte als Safetensors, das beim Laden keinen Code ausführen kann.
+REVISION = "refs/pr/4"
 
 
 def load_markets() -> dict:
@@ -57,7 +60,7 @@ def translate_all(texts: dict[str, str], translate) -> dict[str, str]:
 def load_model():
     from transformers import MarianMTModel, MarianTokenizer
     tokenizer = MarianTokenizer.from_pretrained(MODEL)
-    model = MarianMTModel.from_pretrained(MODEL)
+    model = MarianMTModel.from_pretrained(MODEL, revision=REVISION, use_safetensors=True)
 
     def translate(sentences: list[str]) -> list[str]:
         batch = tokenizer(sentences, return_tensors="pt", padding=True, truncation=True)
