@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Tagesgewinner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Die größten Tagesgewinner an den Börsen in Deutschland, Europa, USA und Asien.">
+  <meta name="theme-color" content="#09090B">
+  <meta name="color-scheme" content="dark light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gewinner">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <script>
+    // Vor dem ersten Zeichnen, damit das falsche Farbschema nicht aufblitzt.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var light = saved ? saved === "light" : matchMedia("(prefers-color-scheme: light)").matches;
+      document.documentElement.dataset.theme = light ? "light" : "dark";
+      document.querySelector('meta[name="theme-color"]').content = light ? "#F4F4F5" : "#09090B";
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="i-deutschland" viewBox="0 0 24 24"><path d="M2.5 20.5h19M3 10.5h18v-3H3zM4.5 10.5v10M9 10.5v10M15 10.5v10M19.5 10.5v10M7 7.5V5.2h10v2.3M10.5 2.8h3M12 2.8v2.4"/></symbol>
+      <symbol id="i-europa" viewBox="0 0 24 24"><g class="dots"><circle cx="12" cy="3.5" r="1.3"/><circle cx="16.25" cy="4.64" r="1.3"/><circle cx="19.36" cy="7.75" r="1.3"/><circle cx="20.5" cy="12" r="1.3"/><circle cx="19.36" cy="16.25" r="1.3"/><circle cx="16.25" cy="19.36" r="1.3"/><circle cx="12" cy="20.5" r="1.3"/><circle cx="7.75" cy="19.36" r="1.3"/><circle cx="4.64" cy="16.25" r="1.3"/><circle cx="3.5" cy="12" r="1.3"/><circle cx="4.64" cy="7.75" r="1.3"/><circle cx="7.75" cy="4.64" r="1.3"/></g></symbol>
+      <symbol id="i-usa" viewBox="0 0 24 24"><path d="M2.5 21h19M4 21v-8h4.5M8.5 21V8l3.5-2.5L15.5 8v13M12 5.5V2.5M15.5 11H20v10M12 11v.01M12 14.5v.01M12 18v.01"/></symbol>
+      <symbol id="i-asien" viewBox="0 0 24 24"><path d="M2.5 4.5c6 1.6 13 1.6 19 0M5 10h14M7.5 5.7V21M16.5 5.7V21M12 5.7V10"/></symbol>
+      <symbol id="i-news" viewBox="0 0 24 24"><path d="M4 4.5h12.5v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM16.5 9H20.5v8.5a2 2 0 0 1-4 0M7.5 8.5H13M7.5 12H13M7.5 15.5h3"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.3 8.3 0 0 1 9.5 4a8.3 8.3 0 1 0 10.5 10.5z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="header">
+    <div>
+      <h1 id="title">Deutschland</h1>
+      <p id="updated" class="muted" aria-live="polite">Wird geladen</p>
+    </div>
+    <button id="theme" class="theme" type="button" role="switch" aria-label="Hellmodus">
+      <svg class="icon"><use href="#i-moon"/></svg>
+      <svg class="icon"><use href="#i-sun"/></svg>
+    </button>
+  </header>
+
+  <main id="content"></main>
+
+  <nav class="dock glass" aria-label="Märkte und Nachrichten">
+    <button type="button" data-tab="deutschland"><svg class="icon"><use href="#i-deutschland"/></svg><span>Deutschland</span></button>
+    <button type="button" data-tab="europa"><svg class="icon"><use href="#i-europa"/></svg><span>Europa</span></button>
+    <button type="button" data-tab="usa"><svg class="icon"><use href="#i-usa"/></svg><span>USA</span></button>
+    <button type="button" data-tab="asien"><svg class="icon"><use href="#i-asien"/></svg><span>Asien</span></button>
+    <button type="button" data-tab="news"><svg class="icon"><use href="#i-news"/></svg><span>News</span></button>
+  </nav>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-name"></dialog>
+
+  <noscript><p class="notice">Diese App braucht JavaScript.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>

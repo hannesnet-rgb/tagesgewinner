@@ -1,0 +1,58 @@
+# Tagesgewinner
+
+Web-App fürs iPhone mit den größten Tagesgewinnern in Deutschland, Europa, USA und Asien, dazu Börsennachrichten. Ein Python-Skript holt die Daten, GitHub Actions führt es stündlich aus, GitHub Pages liefert die App aus.
+
+## Einrichtung
+
+1. **Repo anlegen.** Auf github.com oben rechts auf „+“ und „New repository“ tippen. Name zum Beispiel `tagesgewinner`, Sichtbarkeit „Public“ (GitHub Pages ist bei privaten Repos kostenpflichtig). Kein README anlegen lassen. Dann die Dateien hochladen:
+
+   ```bash
+   git remote add origin https://github.com/DEIN-NAME/tagesgewinner.git
+   git push -u origin main
+   ```
+
+2. **Pages einschalten.** Im Repo unter Settings, Pages, „Build and deployment“ als Source „GitHub Actions“ wählen.
+
+3. **Ersten Lauf starten.** Unter Actions den Workflow „Daten aktualisieren und veröffentlichen“ öffnen, „Run workflow“ drücken. War der Lauf direkt nach dem Hochladen rot, lag das meist an Schritt 2. Ab dann läuft er von selbst.
+
+4. **App öffnen.** Die Adresse steht danach unter Settings, Pages: `https://DEIN-NAME.github.io/tagesgewinner/`
+
+5. **Auf den Home-Bildschirm.** Adresse in Safari öffnen, Teilen-Symbol antippen, „Zum Home-Bildschirm“ wählen. Falls angezeigt, „Als Web-App öffnen“ eingeschaltet lassen, dann „Hinzufügen“.
+
+Meldet der Commit-Schritt „Permission denied“ oder 403: Settings, Actions, General, „Workflow permissions“ auf „Read and write permissions“ stellen.
+
+## Filter
+
+Festgelegt in `scripts/fetch_data.py` unter `MARKETS`, alle Werte in Euro umgerechnet.
+
+| Markt | Mindestkurs | Marktkapitalisierung | Tagesumsatz (3-Monats-Schnitt) |
+|---|---|---|---|
+| Deutschland | 2 € | 300 Mio. € | 250.000 € |
+| Europa | 2 € | 1 Mrd. € | 1 Mio. € |
+| USA | 5 € | 2 Mrd. € | 10 Mio. € |
+| Asien | 1 € | 2 Mrd. € | 5 Mio. € |
+
+Weitere Regeln:
+
+- Nur Hauptbörsen (Xetra, London, NYSE, Nasdaq, Tokio usw.), kein US-Freiverkehr.
+- In Deutschland, Europa und Asien zählt der Firmensitz. Apple auf Xetra erscheint also nicht unter Deutschland. Ausnahmen wie Airbus stehen in `GERMAN_EXCEPTIONS`.
+- Europa enthält auch deutsche Aktien.
+- Mehrere Aktiengattungen einer Firma erscheinen einmal.
+- Weicht die gemeldete Veränderung um mehr als 10 Prozentpunkte vom Kursverlauf ab, fliegt der Wert heraus. Das fängt Datenfehler nach Aktiensplits ab.
+
+## Zeitplan
+
+Montag bis Freitag stündlich von 01:17 bis 21:17 UTC, am Wochenende zweimal täglich. GitHub startet geplante Läufe bei hoher Last verspätet. Ändern lässt sich das in `.github/workflows/update.yml`.
+
+Liefert Yahoo für einen Markt nichts, bleibt dessen alter Stand erhalten. Fallen alle Märkte aus, wird der Lauf rot und GitHub schickt eine E-Mail.
+
+## Lokal ausführen
+
+```bash
+pip install -r requirements.txt pytest
+python scripts/fetch_data.py
+python -m pytest
+python -m http.server 8000 --directory app
+```
+
+yfinance ist kein offizielles Angebot von Yahoo und für private Nutzung gedacht. Keine Anlageberatung.
