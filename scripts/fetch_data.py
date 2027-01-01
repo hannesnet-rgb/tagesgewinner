@@ -431,7 +431,9 @@ def only_latest_day(quotes: list[dict], now: datetime) -> list[dict]:
 
 
 WIKIPEDIA_URL = "https://de.wikipedia.org/w/api.php"
-ABOUT_MAX = 320  # Zeichen
+ABOUT_MAX = 320            # Zeichen
+WIKIPEDIA_PER_RUN = 8      # Wikipedia bremst schnelle Abrufe. Der Rest folgt im nächsten Lauf,
+WIKIPEDIA_PAUSE = 2        # gefundene Texte bleiben gespeichert. Pause in Sekunden.
 COMPANY_SENTENCE = re.compile(
     r"unternehmen|konzern|hersteller|anbieter|gesellschaft|bank\b|versicher|betreiber|händler"
     r"|produzent|reederei|holding|dienstleister|zulieferer|verlag|brauerei|versorger|entwickler",
@@ -468,6 +470,7 @@ class CompanyLookup:
     def __init__(self, path: Path = COMPANY_CACHE):
         self.path = path
         self.failures = 0
+        self.wikipedia_left = WIKIPEDIA_PER_RUN
         try:
             stored = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -500,12 +503,15 @@ class CompanyLookup:
         entry = self.cache.get(symbol, {})
         if "industry" not in entry:
             entry = self._load(symbol)
-        if "wikipedia" not in entry and "industry" in entry:
+        if "wikipedia" not in entry and "industry" in entry and self.wikipedia_left > 0:
+            self.wikipedia_left -= 1
             try:
+                time.sleep(WIKIPEDIA_PAUSE)
                 # Auch "nichts gefunden" wird gemerkt, ein Netzfehler dagegen nicht.
-                entry["wikipedia"] = retry(lambda: wikipedia_about(name), attempts=2, wait=2)
+                entry["wikipedia"] = wikipedia_about(name)
             except Exception as error:
-                warn(f"Wikipedia zu {name} nicht abrufbar: {error!r}")
+                self.wikipedia_left = 0  # gesperrt oder offline: für diesen Lauf genug
+                print(f"  Wikipedia pausiert bis zum nächsten Lauf: {error!r}")
         result = {"business": describe_industry(entry.get("industry"), entry.get("english") or ""),
                   "country": german_country(entry.get("country"))}
         if entry.get("wikipedia"):

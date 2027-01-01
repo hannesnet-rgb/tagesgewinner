@@ -215,6 +215,22 @@ def test_wikipedia_only_for_the_right_company(monkeypatch, name, pages, expected
     assert (result["about"] if result else None) == expected
 
 
+def test_wikipedia_stops_after_the_first_refusal(monkeypatch, tmp_path):
+    calls = []
+
+    def refused(name):
+        calls.append(name)
+        raise OSError("429")
+
+    monkeypatch.setattr(fd, "wikipedia_about", refused)
+    monkeypatch.setattr(fd.time, "sleep", lambda _: None)
+    companies = fd.CompanyLookup(tmp_path / "cache.json")
+    companies.cache = {s: {"country": "Germany", "industry": "Gold", "english": "Text."} for s in "AB"}
+    assert [companies.profile(s, s)["about"] for s in "AB"] == ["Text.", "Text."]
+    assert calls == ["A"]
+    assert "wikipedia" not in companies.cache["A"]  # nächster Lauf versucht es wieder
+
+
 def test_etf_wrapper_name_and_us_duplicates_in_london():
     assert fd.etf_name("Multi Units Luxembourg - Amundi STOXX Europe 600") == "Amundi STOXX Europe 600"
     assert fd.etf_name("WisdomTree Cloud UCITS ETF - USD Acc") == "WisdomTree Cloud UCITS ETF - USD Acc"
