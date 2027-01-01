@@ -231,6 +231,24 @@ def test_wikipedia_stops_after_the_first_refusal(monkeypatch, tmp_path):
     assert "wikipedia" not in companies.cache["A"]  # nächster Lauf versucht es wieder
 
 
+@pytest.mark.parametrize("name, stocks, expected", [
+    ("WisdomTree Cybersecurity UCITS ETF USD Acc", 0.99, "Aktien von Firmen für IT-Sicherheit"),
+    ("Global X Copper Miners UCITS ETF", 1, "Aktien von Kupferförderern"),
+    ("Global X Copper Miners ETF", None, "Aktien von Kupferförderern"),
+    ("iShares Silver Trust", 0, "Folgt dem Preis von Silber"),
+    ("iShares MSCI China UCITS ETF USD Acc", 1, "Aktien aus China"),
+    ("iShares MSCI Japan High Dividend ETF", 0.98, "Aktien aus Japan mit hoher Dividende"),
+    ("Amundi Bloomberg Equal-weight Commodity ex-Agriculture UCITS ETF", 0,
+     "Folgt dem Preis von vielen Rohstoffen wie Öl, Gas und Metallen"),
+    ("NEXT FUNDS Japan Bond NOMURA-BPI", 0, "Anleihen aus Japan"),
+    ("Invesco MDAX UCITS ETF Acc", 1, "Aktien aus Deutschland (MDAX, mittelgroße Firmen)"),
+    ("iShares Digital Security UCITS ETF USD Acc", 1, "Aktien von Firmen für IT-Sicherheit"),
+    ("Goldman Sachs Commodity Strategy ETF", 0, "Folgt dem Preis von vielen Rohstoffen wie Öl, Gas und Metallen"),
+    ("Rätselhafter Fonds", None, None)])
+def test_etf_description(name, stocks, expected):
+    assert fd.describe_etf(name, stocks) == expected
+
+
 def test_etf_wrapper_name_and_us_duplicates_in_london():
     assert fd.etf_name("Multi Units Luxembourg - Amundi STOXX Europe 600") == "Amundi STOXX Europe 600"
     assert fd.etf_name("WisdomTree Cloud UCITS ETF - USD Acc") == "WisdomTree Cloud UCITS ETF - USD Acc"
@@ -324,7 +342,10 @@ def yahoo(monkeypatch, tmp_path):
             pass
 
         def json(self):
-            return {"news": [{"title": "News", "publisher": "dpa-AFX",
+            return {"quoteSummary": {"result": [{"topHoldings": {
+                        "stockPosition": 0.99, "bondPosition": 0, "sectorWeightings": [{"technology": 0.3}],
+                        "holdings": [{"holdingName": "Okta Inc Class A", "holdingPercent": 0.037}]}}]},
+                    "news": [{"title": "News", "publisher": "dpa-AFX",
                               "link": "https://de.finance.yahoo.com/1",
                               "providerPublishTime": int(NOW.timestamp()) - 3600}]}
 
@@ -363,7 +384,8 @@ def test_full_run(yahoo):
     stock = data["stocks"][0]  # Wikipedia ist offline, also englischer Text
     assert (stock["business"], stock["country"]) == ("Stellt Medizingeräte her", "Deutschland")
     assert (stock["about"], stock["aboutLang"]) == ("It makes devices.", "en")
-    assert "business" not in data["etfs"][0]
+    assert data["etfs"][0]["business"] == "Aktien aus vielen Branchen"
+    assert data["etfs"][0]["holdings"] == [["Okta Inc", 3.7]]
     items = json.loads((folder / "news.json").read_text())["items"]
     # Alle RSS-Feeds offline: Yahoo liefert Märkte, Politik bleibt vom letzten Lauf.
     assert {(i["source"], i["category"]) for i in items} == {("dpa-AFX", "maerkte"), ("A", "politik")}

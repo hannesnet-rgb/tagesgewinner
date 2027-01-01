@@ -56,6 +56,8 @@ Jeder Markt zeigt Aktien und ETFs getrennt, je zehn. Die Mindestwerte für ETFs 
 | USA | 500 Mio. € | 5 Mio. € |
 | Asien | 100 Mio. € | 500.000 € |
 
+Was im ETF steckt, leitet `scripts/etfs.py` aus Name und Zusammensetzung ab. Die Detailansicht zeigt dazu die fünf größten Positionen, sofern Yahoo sie nennt.
+
 Gehebelte und gegenläufige Produkte sowie ETCs, ETNs und ETPs werden am Namen erkannt (`SPECIAL_ETF_NAME`) und weggelassen. Anteilsklassen desselben Fonds (Acc, Dist) erscheinen einmal. Der Börsenplatz bestimmt den Markt, nicht das Land, in das der ETF investiert. Für China, Südkorea und Indien nennt Yahoo kein Fondsvolumen, diese Börsen fehlen deshalb bei den ETFs.
 
 ## Nachrichten

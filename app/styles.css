@@ -145,6 +145,10 @@ h1 { font-size: 36px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025
 .business { margin-top: 14px; font-size: 17px; line-height: 1.4; }
 .sheet .business { margin-top: 20px; font-size: 18px; font-weight: 600; }
 .about { margin-top: 8px; }
+.about h3 { margin-top: 18px; font-size: 15px; font-weight: 500; color: var(--muted); }
+.holdings { margin-top: 8px; }
+.holdings div { padding: 9px 0; }
+.holdings dt { color: var(--text); }
 .about-source { margin-top: 8px; font-size: 14px; color: var(--muted); }
 .about-source a { color: inherit; }
 

@@ -32,6 +32,7 @@ from zoneinfo import ZoneInfo
 import yfinance as yf
 from yfinance.data import YfData
 
+from etfs import describe_etf
 from industries import describe_industry, german_country
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -464,6 +465,29 @@ def wikipedia_about(name: str) -> dict | None:
     return None
 
 
+def load_fund(symbol: str) -> dict:
+    """Zusammensetzung eines ETFs: Anteile, Branchen und die fünf größten Aktien."""
+    response = YfData().get(
+        f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{symbol}",
+        params={"modules": "topHoldings", "formatted": "false"})
+    response.raise_for_status()
+    top = (response.json()["quoteSummary"]["result"] or [{}])[0].get("topHoldings") or {}
+    stocks = number(top.get("stockPosition"))
+    holdings = []
+    for holding in top.get("holdings") or []:
+        share = number(holding.get("holdingPercent"))
+        # Aktiengattungen sagen Laien nichts: "Okta Inc Class A" wird zu "Okta Inc".
+        name = re.sub(r"\s+(-\s*)?(Ordinary Shares?|Class [A-Z]|PRF|Registered|ADR)\b.*$", "",
+                      holding.get("holdingName") or "")
+        if name and share:
+            holdings.append([name, round(share * 100, 1)])
+    return {"stocks": stocks, "bonds": number(top.get("bondPosition")),
+            "sectors": {key: value for item in top.get("sectorWeightings") or []
+                        for key, raw in item.items() if (value := number(raw))},
+            # Ohne Aktien stehen hier nur Geldmarktfonds und Terminkontrakte.
+            "holdings": holdings[:5] if (stocks or 0) >= 0.5 else []}
+
+
 class CompanyLookup:
     """Sitz, Branche und Beschreibung je Symbol. Der Zwischenspeicher spart Anfragen."""
 
@@ -520,6 +544,21 @@ class CompanyLookup:
             result.update(about=entry["english"], aboutSource="Yahoo Finance", aboutLang="en")
         return {key: value for key, value in result.items() if value}
 
+    def etf_profile(self, symbol: str, name: str, now: datetime) -> dict:
+        """Ein Satz zum Inhalt und die größten Positionen, monatlich aufgefrischt."""
+        entry = self.cache.get(symbol, {})
+        if entry.get("date", "") < (now - timedelta(days=30)).date().isoformat():
+            try:
+                entry = {**retry(lambda: load_fund(symbol), attempts=2, wait=2),
+                         "date": now.date().isoformat()}
+                self.cache[symbol] = entry
+            except Exception as error:
+                print(f"  Fondsdaten von {symbol} nicht abrufbar: {error!r}")
+        result = {"business": describe_etf(name, entry.get("stocks"), entry.get("bonds"),
+                                           entry.get("sectors")),
+                  "holdings": entry.get("holdings")}
+        return {key: value for key, value in result.items() if value}
+
     def save(self) -> None:
         write_json(self.path, self.cache, indent=0, sort_keys=True)
 
@@ -544,8 +583,8 @@ def rounded(value: float) -> float:
 
 
 def build_list(key: str, rules: dict, by_region: dict[str, list[dict]],
-               companies: CompanyLookup | None, now: datetime) -> list[dict]:
-    """Die Tagesgewinner eines Marktes. Ohne `companies` zählt der Sitz nicht (ETFs)."""
+               companies: CompanyLookup, now: datetime) -> list[dict]:
+    """Die Tagesgewinner eines Marktes. Bei ETFs zählt der Firmensitz nicht."""
     quotes = [q for r in rules["regions"] for q in by_region.get(r, [])]
     if not quotes:
         raise RuntimeError("Screener lieferte keine Kurse")
@@ -553,8 +592,8 @@ def build_list(key: str, rules: dict, by_region: dict[str, list[dict]],
     candidates = [q for q in only_latest_day(quotes, now) if passes_filter(q, rules)]
     candidates.sort(key=lambda q: (-q["change"], -q["turnover_eur"]))
 
-    homes = HOME_COUNTRIES.get(key) if companies else None
-    failures_before = companies.failures if companies else 0
+    homes = None if rules is ETF_MARKETS[key] else HOME_COUNTRIES.get(key)
+    failures_before = companies.failures
     picked: dict[str, dict] = {}
     for quote in candidates:
         if len(picked) >= TOP_N + 10:  # Reserve für verworfene Kursverläufe
@@ -566,7 +605,7 @@ def build_list(key: str, rules: dict, by_region: dict[str, list[dict]],
         # Bei Doppelnotierung zählt die Börse mit dem höheren Umsatz.
         if name not in picked or quote["turnover_eur"] > picked[name]["turnover_eur"]:
             picked[name] = quote
-    if candidates and not picked and companies and companies.failures > failures_before:
+    if candidates and not picked and companies.failures > failures_before:
         raise RuntimeError("Firmensitze nicht abrufbar")
 
     chosen = sorted(picked.values(), key=lambda q: -q["change"])
@@ -591,7 +630,8 @@ def build_list(key: str, rules: dict, by_region: dict[str, list[dict]],
             "volume": round(quote["volume"]) if quote["volume"] else None,
             "quoteTime": iso(quote["time"]),
             "history": [[day, rounded(close)] for day, close in history],
-            **(companies.profile(quote["symbol"], quote["name"]) if companies else {}),
+            **(companies.etf_profile(quote["symbol"], quote["name"], now) if quote["etf"]
+               else companies.profile(quote["symbol"], quote["name"])),
         })
         if len(entries) == TOP_N:
             break
@@ -609,7 +649,7 @@ def build_market(key: str, stocks_by_region: dict, etfs_by_region: dict,
                  companies: CompanyLookup, now: datetime) -> dict:
     stocks = build_list(key, MARKETS[key], stocks_by_region, companies, now)
     try:
-        etfs = build_list(key, ETF_MARKETS[key], etfs_by_region, None, now)
+        etfs = build_list(key, ETF_MARKETS[key], etfs_by_region, companies, now)
     except Exception as error:  # ETFs dürfen die Aktienliste nicht blockieren
         warn(f"ETFs für {key} nicht aktualisiert, alter Stand bleibt: {error!r}")
         try:

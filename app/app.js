@@ -295,6 +295,13 @@ function openSheet(stock, etf) {
     about.append(text, el("p", "about-source", "Quelle: ", source));
   }
 
+  if (stock.holdings) {
+    about.append(
+      el("h3", "", "Größte Positionen"),
+      el("dl", "facts holdings", ...stock.holdings.map(([company, share]) =>
+        el("div", "", el("dt", "", company), el("dd", "", `${share.toLocaleString("de-DE")}\u00a0%`)))));
+  }
+
   const facts = el("dl", "facts");
   const fact = (term, value) => facts.append(el("div", "", el("dt", "", term), el("dd", "", value)));
   fact("Veränderung 30 Tage", percent(trendOf(stock.history)));
