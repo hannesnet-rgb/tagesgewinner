@@ -251,7 +251,7 @@ def test_etf_description(name, stocks, expected):
 
 
 def test_translation_updates_app_and_cache(monkeypatch, tmp_path):
-    stock = {"symbol": "A", "about": "A Inc., together with its subsidiaries, makes robots. It sells them.",
+    stock = {"symbol": "A", "name": "A Inc.", "about": "A Inc., together with its subsidiaries, makes robots. It sells them.",
              "aboutLang": "en", "aboutSource": "Yahoo Finance"}
     (tmp_path / "usa.json").write_text(json.dumps({"stocks": [stock, {**stock, "symbol": "B", "about": "Loop here."},
                                                               {"symbol": "C", "about": "x", "aboutLang": "de"}]}))
@@ -259,12 +259,12 @@ def test_translation_updates_app_and_cache(monkeypatch, tmp_path):
     monkeypatch.setattr(translate, "DATA_DIR", tmp_path)
     monkeypatch.setattr(translate, "COMPANY_CACHE", tmp_path / "cache.json")
     monkeypatch.setattr(sys, "argv", ["translate.py"])
-    words = {"A Inc. makes robots.": "A Inc. baut Roboter.", "It sells them.": "Es verkauft sie.",
+    words = {"The company makes robots.": "Das Unternehmen baut Roboter.", "The company sells them.": "Das Unternehmen verkauft sie.",
              "Loop here.": "ja ja ja ja ja ja"}
     monkeypatch.setattr(translate, "load_model", lambda: lambda sentences: [words[s] for s in sentences])
     assert translate.main() == 0
     a, b, _ = json.loads((tmp_path / "usa.json").read_text())["stocks"]
-    assert (a["about"], a["aboutLang"]) == ("A Inc. baut Roboter. Es verkauft sie.", "de")
+    assert (a["about"], a["aboutLang"]) == ("Das Unternehmen baut Roboter. Das Unternehmen verkauft sie.", "de")
     assert b["aboutLang"] == "en"  # Endlosschleife erkannt
     companies = fd.CompanyLookup(tmp_path / "cache.json")
     assert companies.profile("A", "A")["about"] == a["about"]  # nächster Lauf nutzt den Speicher

@@ -26,15 +26,23 @@ def load_markets() -> dict:
 
 
 def open_texts(markets: dict) -> dict[str, str]:
-    """Alle Aktien, die in der App noch einen englischen Text zeigen."""
-    return {stock["symbol"]: stock["about"] for market in markets.values()
+    """Alle Aktien, die in der App noch einen englischen Text zeigen, schon vereinfacht."""
+    return {stock["symbol"]: simplify(stock["about"], stock["name"]) for market in markets.values()
             for stock in market["stocks"] if stock.get("aboutLang") == "en"}
 
 
-def simplify(text: str) -> str:
-    """Streicht Börsenfloskeln, die nichts erklären und die Übersetzung holprig machen."""
+def simplify(text: str, name: str = "") -> str:
+    """Schreibt Börsenenglisch so um, dass die Übersetzung natürlicher klingt."""
+    # Eigennamen übersetzt das Modell mit ("CHAPTERS" wurde zu "KAPITELS"). Der Name
+    # steht ohnehin als Überschrift darüber.
+    if name and text.lower().startswith(name.lower()):
+        text = "The company" + text[len(name):]
     text = re.sub(r",? together with its (consolidated )?subsidiar(y|ies),?", "", text)
-    return re.sub(r"\bengages in the\b", "is active in the", text)
+    text = re.sub(r"^The company, (an? [^,]+), (?=[a-z]+s\b)", r"The company is \1. The company ", text)
+    text = re.sub(r"(^|(?<=[.!?] ))It (?=[a-z])", "The company ", text)
+    text = re.sub(r"\bengages in the\b", "is active in the", text)
+    text = re.sub(r"\bexplores for\b", "searches for", text)
+    return re.sub(r",? and internationally\b", " and in other countries", text)
 
 
 def plausible(english: str, german: str) -> bool:
@@ -47,8 +55,7 @@ def plausible(english: str, german: str) -> bool:
 def translate_all(texts: dict[str, str], translate) -> dict[str, str]:
     """`translate` nimmt eine Liste englischer Sätze und gibt deutsche zurück."""
     result = {}
-    for symbol, text in texts.items():
-        source = simplify(text)
+    for symbol, source in texts.items():
         german = " ".join(s.strip() for s in translate(SENTENCE_END.split(source)))
         if plausible(source, german):
             result[symbol] = german
