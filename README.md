@@ -84,6 +84,10 @@ Unter `app/taeglich/` liegt eine eigenständige App mit täglicher Abhakliste un
 - Nach Änderungen an den Dateien `VERSION` in `app/taeglich/sw.js` erhöhen, sonst zeigt das iPhone die alte Fassung.
 - Tests der Rechenlogik: `node --test tests/taeglich.test.mjs`
 
+## Sport-Dashboard
+
+Unter `sport-dashboard/` liegt ein eigenständiges Projekt mit Backend (FastAPI, SQLite) und React-Oberfläche. GitHub Pages kann es nicht ausliefern, weil es einen laufenden Server braucht. Start und Handy-Zugriff: [sport-dashboard/README.md](sport-dashboard/README.md)
+
 ## Lokal ausführen
 
 ```bash
