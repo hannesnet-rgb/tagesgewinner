@@ -536,7 +536,15 @@
 "wikipedia": null
 },
 "301225.SZ": {
-"country": "China"
+"country": "China",
+"english": "Hengbo Holdings Co.,Ltd. engages in the research, development, production, and sale of internal combustion engine intake systems and accessories; and HEV intake systems in China and internationally.",
+"industry": "Auto Parts",
+"short": {
+"about": "Entwickelt und verkauft Teile für Motoren. Diese Teile helfen, dass Autos besser laufen.",
+"aboutLang": "de",
+"aboutSource": "Yahoo Finance, mit KI gekürzt"
+},
+"wikipedia": null
 },
 "301529.SZ": {
 "country": "China"
