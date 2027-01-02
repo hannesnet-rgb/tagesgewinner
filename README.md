@@ -2,6 +2,8 @@
 
 Web-App fürs iPhone mit den größten Tagesgewinnern in Deutschland, Europa, USA und Asien, dazu Börsennachrichten. Ein Python-Skript holt die Daten, GitHub Actions führt es stündlich aus, GitHub Pages liefert die App aus.
 
+Im Ordner [garmin-dashboard](garmin-dashboard/README.md) liegt ein eigenständiges Projekt: ein persönliches Garmin-Dashboard mit eigenem Backend.
+
 ## Einrichtung
 
 1. **Repo anlegen.** Auf github.com oben rechts auf „+“ und „New repository“ tippen. Name zum Beispiel `tagesgewinner`, Sichtbarkeit „Public“ (GitHub Pages ist bei privaten Repos kostenpflichtig). Kein README anlegen lassen. Dann die Dateien hochladen:

@@ -1,0 +1,7 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+APScheduler>=3.10,<4
+python-dotenv>=1,<2
+tzdata
+garmin-connect-personal-api-python>=1.1,<2
+garmin-fit-sdk>=21.200,<22
