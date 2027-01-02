@@ -20,5 +20,5 @@ Nach jeder Änderung `npm run build` ausführen und `app/sport/` mit committen, 
 
 - Alles liegt im Browser des Geräts (`localStorage`, Schlüssel `sport.data`). Safari und die App auf dem Home-Bildschirm haben getrennte Speicher, eine Sicherungsdatei überträgt den Stand.
 - Sichern und Einlesen: Regler-Symbol im Banner der Übersicht. Einlesen ersetzt den ganzen Stand.
-- Beim ersten Start gibt es Beispieldaten für 30 Tage. „Beispiele löschen“ entfernt nur sie, eigene und bearbeitete Einträge bleiben.
+- Beim ersten Start ist die App leer.
 - Fehlen verbrannte Kalorien, werden sie geschätzt: Grundumsatz + Trainingskalorien + 0,04 kcal je Schritt. Je gelaufenem Kilometer werden vorher 1.200 Schritte abgezogen, damit Läufe nicht doppelt zählen. Für heute steckt schon der Grundumsatz des ganzen Tages darin.

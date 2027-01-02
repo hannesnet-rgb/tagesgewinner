@@ -157,19 +157,11 @@ export default function Overview({ data, today, reload, onOpenSport }) {
   const [trend, setTrend] = useState(null)
   const [editDate, setEditDate] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const demo = useSubmit()
   const day = days.get(today)
 
   return (
     <>
       <Hero today={today} note={day?.note} onAdd={() => setEditDate(today)} onSettings={() => setSettingsOpen(true)} />
-      {data.hasDemo && (
-        <section className="card mt-3 flex flex-wrap items-center justify-between gap-3 p-4 text-sm sm:mt-4">
-          <p className="min-w-0 flex-1 basis-48 text-muted">Du siehst Beispieldaten. Eigene Einträge bleiben beim Löschen erhalten.</p>
-          <button type="button" className="btn-quiet" onClick={() => demo.run(async () => { store.removeDemo(); await reload() })}>Beispiele löschen</button>
-          <FormError>{demo.error}</FormError>
-        </section>
-      )}
       <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:gap-4 md:grid-cols-6">
         <CalorieTile day={day} settings={settings} onClick={() => setTrend('calories')} />
         <StepTile days={days} today={today} goal={settings.step_goal} onClick={() => setTrend('steps')} />
