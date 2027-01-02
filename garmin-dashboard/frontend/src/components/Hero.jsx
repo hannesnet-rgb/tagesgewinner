@@ -1,5 +1,6 @@
-import { RefreshCw, TriangleAlert } from 'lucide-react'
+import { LogOut, RefreshCw, TriangleAlert } from 'lucide-react'
 import { useSync } from '../lib/data.jsx'
+import { useSession } from './LoginGate.jsx'
 import { longDate, parseDay, shiftDay, weekday } from '../lib/format.js'
 
 // Gezeichnete Bergkette: fester Zufall, damit sie bei jedem Laden gleich aussieht.
@@ -57,11 +58,22 @@ function syncText(lastSync) {
 
 export default function Hero({ date }) {
   const { status, offline, running, refresh } = useSync()
+  const { canSignOut, signOut } = useSession()
   const problem = offline ? 'Backend nicht erreichbar' : status?.error
   return (
     <header className="relative flex min-h-64 flex-col justify-end overflow-hidden rounded-2xl border border-line sm:min-h-80">
       <Mountains />
       <div className="absolute inset-0 bg-linear-to-t from-bg via-bg/45 to-transparent" />
+      {canSignOut && (
+        <button
+          type="button"
+          onClick={signOut}
+          className="absolute top-3 right-3 z-10 flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-bg/50 px-4 text-sm font-medium text-zinc-200 transition-colors hover:bg-bg/80 sm:top-5 sm:right-5"
+        >
+          <LogOut size={16} aria-hidden />
+          Abmelden
+        </button>
+      )}
       <div className="relative p-5 sm:p-8">
         <p className="font-medium text-zinc-200 sm:text-lg">{longDate(date)}</p>
         <h1 className="-ml-0.5 text-[clamp(2.75rem,12.5vw,7.5rem)] leading-[0.95] font-black tracking-[-0.045em] uppercase">

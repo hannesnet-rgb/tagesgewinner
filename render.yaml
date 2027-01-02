@@ -1,0 +1,25 @@
+# Server für das Garmin-Dashboard auf render.com. Anleitung: garmin-dashboard/README.md
+services:
+  - type: web
+    name: garmin-dashboard
+    runtime: docker
+    plan: 0.5c-512mb
+    region: frankfurt
+    dockerfilePath: ./garmin-dashboard/Dockerfile
+    dockerContext: ./garmin-dashboard
+    healthCheckPath: /api/health
+    # Die stündlichen Kursdaten der anderen App sollen keinen Neubau auslösen.
+    buildFilter:
+      paths:
+        - garmin-dashboard/**
+    disk:
+      name: garmin-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: GARMIN_PERSONAL_API_KEY
+        sync: false
+      - key: APP_PASSWORD
+        sync: false
+      - key: TIMEZONE
+        value: Europe/Berlin

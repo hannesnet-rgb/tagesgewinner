@@ -35,7 +35,20 @@ Der erste Abruf holt 90 Tage. Pulsverläufe von Trainings kommen in Gruppen von 
 
 Demo-Daten liegen in `backend/data/demo.db`, echte in `backend/data/garmin.db`.
 
-Die App hat keine Anmeldung. Wer den Port erreicht, sieht deine Gesundheitsdaten. `uvicorn` lauscht ohne weitere Angaben nur auf dem eigenen Rechner. Mit `--host 0.0.0.0` ist sie im ganzen Heimnetz erreichbar, ins offene Internet gehört sie so nicht.
+Auf dem eigenen Rechner läuft die App ohne Anmeldung, solange `APP_PASSWORD` leer ist. `uvicorn` lauscht ohne weitere Angaben nur auf diesem Rechner. Mit `--host 0.0.0.0` ist sie im ganzen Heimnetz erreichbar, dann ein Passwort setzen.
+
+## Auf einem Server
+
+Die Datei `render.yaml` im Hauptordner des Repos beschreibt einen Server bei Render in Frankfurt mit 1 GB Speicher. Das kostet rund 7 US-Dollar im Monat, den genauen Preis zeigt Render vor dem Start.
+
+1. Auf https://render.com mit GitHub anmelden.
+2. „New“, „Blueprint“, dann das Repo verbinden und den Branch wählen, in dem dieser Ordner liegt.
+3. `GARMIN_PERSONAL_API_KEY` und `APP_PASSWORD` (mindestens 12 Zeichen) eintragen und mit „Deploy Blueprint“ starten.
+4. Die angezeigte Adresse öffnen und anmelden.
+
+Eine Anmeldung gilt 30 Tage. Ein neues `APP_PASSWORD` beendet alle Anmeldungen. Nach zehn Fehlversuchen ist das Anmelden fünf Minuten gesperrt.
+
+Andere Anbieter gehen auch: `Dockerfile` bauen, dauerhaften Speicher unter `/data` einhängen, dieselben zwei Werte setzen und HTTPS davorschalten. Ohne HTTPS nimmt der Browser die Anmeldung nicht an. Ohne Passwort startet der Container nicht.
 
 ## Was Garmin nicht liefert
 
@@ -47,6 +60,7 @@ Die App hat keine Anmeldung. Wer den Port erreicht, sieht deine Gesundheitsdaten
 
 ```
 backend/app/config.py    Einstellungen aus .env
+backend/app/auth.py      Anmeldung
 backend/app/db.py        Tabellen und Schreibzugriffe
 backend/app/garmin.py    Abruf und Umwandlung der Garmin-Daten
 backend/app/demo.py      Beispieldaten
@@ -57,6 +71,6 @@ frontend/src/pages       Übersicht, Detailseiten, Sport
 frontend/src/components  Kacheln, Diagramme, Muskelfigur
 ```
 
-Die API-Beschreibung steht bei laufendem Backend unter `/docs`.
+Die API-Beschreibung steht bei laufendem Backend unter `/docs`, sofern kein Passwort gesetzt ist.
 
 Tests: im Ordner `backend` einmal `pip install -r requirements-dev.txt`, dann `python -m pytest`.

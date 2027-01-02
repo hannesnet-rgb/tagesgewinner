@@ -1,25 +1,40 @@
 """HTTP-Schnittstelle und Zeitplan. Start: uvicorn app.main:app"""
 
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
 from typing import Annotated, Any, Literal
 
 from apscheduler.schedulers.background import BackgroundScheduler
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from . import muscles
+from .auth import COOKIE, MIN_PASSWORD_LENGTH, SESSION_SECONDS, Auth
 from .config import FRONTEND_DIST, Settings, load_settings
 from .db import Database
 from .sync import Syncer
 
+# Ohne Anmeldung erreichbar. Alles andere unter /api ist gesperrt, auch neue Endpunkte.
+PUBLIC_PATHS = {"/api/health", "/api/session"}
+
 Days = Annotated[int, Query(ge=1, le=365)]
+
+
+class Login(BaseModel):
+    password: str = Field(max_length=500)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
+    if settings.password and len(settings.password) < MIN_PASSWORD_LENGTH:
+        raise RuntimeError(f"APP_PASSWORD braucht mindestens {MIN_PASSWORD_LENGTH} Zeichen")
+    if settings.require_login and not settings.password:
+        raise RuntimeError("APP_PASSWORD fehlt. Ohne Passwort startet die App auf einem Server nicht")
+    auth = Auth(settings.password, settings.data_dir / "session.key") if settings.password else None
     db = Database(settings.db_path)
     syncer = Syncer(settings, db)
 
@@ -43,7 +58,50 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         scheduler.shutdown(wait=False)
 
-    app = FastAPI(title="Garmin-Dashboard", lifespan=lifespan)
+    docs = {"docs_url": None, "redoc_url": None, "openapi_url": None} if auth else {}
+    app = FastAPI(title="Garmin-Dashboard", lifespan=lifespan, **docs)
+
+    def signed_in(request: Request) -> bool:
+        return auth is None or auth.valid(request.cookies.get(COOKIE))
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        path = request.url.path
+        if not path.startswith("/api"):
+            return await call_next(request)
+        if path not in PUBLIC_PATHS and not signed_in(request):
+            response: Response = JSONResponse({"detail": "Anmeldung nötig"}, 401)
+        else:
+            response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.get("/api/health")
+    def health() -> dict[str, bool]:
+        return {"ok": True}
+
+    @app.get("/api/session")
+    def session(request: Request) -> dict[str, bool]:
+        return {"login_required": auth is not None, "signed_in": signed_in(request)}
+
+    @app.post("/api/session")
+    def login(body: Login, response: Response) -> dict[str, bool]:
+        if auth:
+            result = auth.check_password(body.password)
+            if result is None:
+                raise HTTPException(429, "Zu viele Versuche. Bitte fünf Minuten warten.")
+            if not result:
+                raise HTTPException(401, "Das Passwort stimmt nicht.")
+            response.set_cookie(
+                COOKIE, auth.issue(), max_age=SESSION_SECONDS, httponly=True, samesite="lax",
+                secure=settings.require_login,
+            )
+        return {"login_required": auth is not None, "signed_in": True}
+
+    @app.delete("/api/session")
+    def logout(response: Response) -> dict[str, bool]:
+        response.delete_cookie(COOKIE)
+        return {"login_required": auth is not None, "signed_in": auth is None}
 
     def status_payload() -> dict[str, Any]:
         state = fetch("SELECT last_success, error FROM sync_state")[0]

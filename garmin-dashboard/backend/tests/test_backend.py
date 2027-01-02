@@ -10,6 +10,7 @@ from garmin_fit_sdk import Encoder, Profile
 from garmin_personal_api import HttpError
 
 from app import garmin, muscles
+from app.auth import Auth
 from app.config import Settings
 from app.db import Database
 from app.demo import DemoSource
@@ -274,3 +275,71 @@ def test_every_muscle_is_known_to_the_frontend():
              "glutes", "calves", "lats", "traps", "lower_back", "adductors"}
     used = {m for _, main, extra in muscles.CATEGORIES.values() for m in (*main, *extra)}
     assert used == drawn
+
+
+PASSWORD = "ein-langes-passwort"
+
+
+@pytest.fixture
+def locked(settings):
+    with TestClient(create_app(replace(settings, password=PASSWORD))) as c:
+        yield c
+
+
+def test_every_data_endpoint_needs_a_login(locked):
+    public = {"/api/health", "/api/session"}
+    paths = {(m, r.path) for r in locked.app.routes for m in getattr(r, "methods", None) or [] if r.path.startswith("/api")}
+    checked = 0
+    for method, path in paths:
+        if path in public or method == "HEAD":
+            continue
+        url = path.replace("{day}", "2026-12-30").replace("{activity_id}", "20261230")
+        assert locked.request(method, url).status_code == 401, path
+        checked += 1
+    assert checked >= 9
+    assert locked.get("/api/health").json() == {"ok": True}
+    assert locked.get("/openapi.json").status_code == 404
+    assert locked.get("/docs").status_code == 404
+
+
+def test_login_and_logout(locked):
+    assert locked.post("/api/session", json={"password": "falsch"}).status_code == 401
+    response = locked.post("/api/session", json={"password": PASSWORD})
+    assert "HttpOnly" in response.headers["set-cookie"]
+    overview = locked.get("/api/overview")
+    assert overview.status_code == 200 and overview.headers["cache-control"] == "no-store"
+    locked.delete("/api/session")
+    assert locked.get("/api/overview").status_code == 401
+
+
+def test_repeated_failures_lock_the_login_but_not_the_session(settings):
+    with TestClient(create_app(replace(settings, password=PASSWORD))) as c:
+        token = c.post("/api/session", json={"password": PASSWORD}).cookies["session"]
+        c.cookies.clear()
+        for _ in range(10):
+            assert c.post("/api/session", json={"password": "falsch"}).status_code == 401
+        assert c.post("/api/session", json={"password": PASSWORD}).status_code == 429
+        c.cookies.set("session", token)
+        assert c.get("/api/overview").status_code == 200
+
+
+def test_tokens(tmp_path, monkeypatch):
+    path = tmp_path / "session.key"
+    auth = Auth(PASSWORD, path)
+    token = auth.issue()
+    assert auth.valid(token) and Auth(PASSWORD, path).valid(token)  # übersteht einen Neustart
+    assert not Auth("anderes-passwort", path).valid(token)
+    expires, signature = token.split(".")
+    for bad in (None, "", ".", "x", f"{int(expires) + 1}.{signature}", f"{expires}.", f"{expires}.ä", f"².{signature}"):
+        assert not auth.valid(bad)
+    monkeypatch.setattr("app.auth.time.time", lambda: int(expires) + 1)
+    assert not auth.valid(token)
+
+
+def test_server_refuses_to_start_without_a_good_password(settings):
+    with pytest.raises(RuntimeError, match="fehlt"):
+        create_app(replace(settings, require_login=True))
+    with pytest.raises(RuntimeError, match="mindestens"):
+        create_app(replace(settings, password="kurz"))
+    with TestClient(create_app(replace(settings, require_login=True, password=PASSWORD))) as c:
+        assert "Secure" in c.post("/api/session", json={"password": PASSWORD}).headers["set-cookie"]

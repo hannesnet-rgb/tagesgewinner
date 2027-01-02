@@ -4,6 +4,7 @@ const POLL_MS = 60_000
 
 async function request(path, options) {
   const response = await fetch(`/api${path}`, options)
+  if (response.status === 401) window.dispatchEvent(new Event('signed-out'))
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return response.json()
 }
