@@ -1,6 +1,6 @@
 // Vorlage. "npm run build" setzt Version und Dateiliste ein und legt das Ergebnis nach app/sport/sw.js.
 // Die App startet immer aus dem Speicher, auch ohne Netz. Eine neue Fassung gilt ab dem nächsten Öffnen.
-const CACHE = 'sport-c8a6138ceab5'
+const CACHE = 'sport-7b66153652dd'
 const FILES = [
   "assets/app.js",
   "assets/index.css",

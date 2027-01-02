@@ -1,6 +1,5 @@
 // Dauerhafter Speicher auf dem Gerät. Jede Änderung liest den Stand frisch, damit zwei offene Fenster sich nicht überschreiben.
-import { checkDay, checkSettings, checkWorkout, normalize, toView, withoutDemo } from './data.js'
-import { demoState } from './demo.js'
+import { checkDay, checkSettings, checkWorkout, emptyState, normalize, toView } from './data.js'
 
 const STORE = 'sport.data'
 
@@ -19,11 +18,7 @@ function read() {
   } catch {
     throw new Error('Der Browser sperrt den Speicher. Im privaten Modus funktioniert die App nicht.')
   }
-  if (raw === null) {
-    const state = demoState(new Date())
-    write(state)
-    return state
-  }
+  if (raw === null) return emptyState()
   try {
     return normalize(JSON.parse(raw))
   } catch {
@@ -47,7 +42,6 @@ export const store = {
   }),
   deleteWorkout: (id) => change((s) => { s.workouts = s.workouts.filter((w) => w.id !== id) }),
   saveSettings: (settings) => change((s) => { s.settings = checkSettings(settings) }),
-  removeDemo: () => change(withoutDemo),
   exportText: (today) => JSON.stringify({ ...read(), lastExport: today }, null, 1),
   markExported: (today) => change((s) => { s.lastExport = today }),
   replace: write,

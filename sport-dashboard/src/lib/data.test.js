@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
-import { emptyState, normalize, toView } from './data.js'
-import { demoState } from './demo.js'
+import { emptyState, normalize } from './data.js'
 import { store } from './store.js'
 
 const memory = new Map()
@@ -55,34 +54,22 @@ test('Ungültige Werte werden abgelehnt und ändern nichts', () => {
   assert.equal(store.load().workouts.length, 0)
 })
 
-test('Erster Start zeigt Beispiele, danach nie wieder', () => {
+test('Erster Start ist leer und hat Standardziele', () => {
   memory.clear()
-  assert.equal(store.load().days.size, 30)
-  store.removeDemo()
-  assert.equal(store.load().days.size, 0)
-  assert.equal(store.load().hasDemo, false)
-})
-
-test('Beispiele löschen lässt eigene und bearbeitete Einträge stehen', () => {
-  store.replace(demoState(new Date(2027, 0, 2, 20)))
-  store.saveWorkout(undefined, { ...run, title: 'Eigener' })
-  const edited = store.load().workouts.find((w) => w.demo)
-  store.saveWorkout(edited.id, { ...run, title: 'Bearbeitet' })
-  store.saveDay('2027-01-01', { steps: 1234 })
-  store.removeDemo()
   const view = store.load()
-  assert.deepEqual(view.workouts.map((w) => w.title).sort(), ['Bearbeitet', 'Eigener'])
-  assert.equal(view.days.get('2027-01-01').steps, 1234)
+  assert.deepEqual([view.days.size, view.workouts.length, view.settings.step_goal], [0, 0, 10000])
 })
 
-test('Beispiele: 30 Tage, alle Sportarten, nichts in der Zukunft', () => {
-  for (const [now, text] of [[new Date(2027, 0, 2, 0, 5), '2027-01-02T00:05'], [new Date(2027, 0, 4, 20), '2027-01-04T20:00']]) {
-    const state = normalize(demoState(now))
-    assert.equal(toView(state).days.size, 30)
-    assert.equal(new Set(state.workouts.map((w) => w.sport)).size, 4)
-    assert.ok(state.workouts.every((w) => w.started_at <= text))
-    assert.ok(state.workouts.some((w) => w.started_at.startsWith(text.slice(0, 10))))
-  }
+test('Beispieldaten der ersten Fassung verschwinden, eigene Einträge bleiben', () => {
+  memory.set('sport.data', JSON.stringify({
+    ...emptyState(),
+    days: { '2027-01-01': { steps: 9000, demo: true }, '2027-01-02': { steps: 1234 } },
+    workouts: [{ id: 1, ...run, demo: true }, { id: 2, ...run, title: 'Eigener' }],
+  }))
+  const view = store.load()
+  assert.deepEqual(view.workouts.map((w) => w.title), ['Eigener'])
+  assert.equal(view.days.get('2027-01-02').steps, 1234)
+  assert.equal(view.days.has('2027-01-01'), false)
 })
 
 test('Sicherung: hin und zurück, falsche Dateien werden abgelehnt', () => {
