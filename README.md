@@ -81,6 +81,7 @@ Liefert Yahoo für einen Markt nichts, bleibt dessen alter Stand erhalten. Falle
 Unter `app/taeglich/` liegt eine eigenständige App mit täglicher Abhakliste und 2027-Challenge (Liegestütze und Klimmzüge). Der Workflow veröffentlicht sie mit, sobald die Dateien auf `main` liegen: `https://DEIN-NAME.github.io/tagesgewinner/taeglich/`. Auf den Home-Bildschirm kommt sie wie in Schritt 5 oben.
 
 - Die Daten liegen nur auf dem Gerät. Safari und die App auf dem Home-Bildschirm haben getrennte Speicher, eine Sicherungsdatei überträgt den Stand.
+- Garmin: Garmin Connect schreibt in Apple Health, ein selbst angelegter Kurzbefehl kopiert Schritte, Kilometer und Kalorien, die App übernimmt sie mit „Einfügen“. Anleitung in der App unter Einstellungen, Garmin. Kein Server, kein Garmin-Passwort.
 - Nach Änderungen an den Dateien `VERSION` in `app/taeglich/sw.js` erhöhen, sonst zeigt das iPhone die alte Fassung.
 - Tests der Rechenlogik: `node --test tests/taeglich.test.mjs`
 

@@ -175,6 +175,68 @@ export function streak(state, today) {
   return count;
 }
 
+// ---------- Garmin ----------
+// Garmin Connect schreibt in Apple Health, ein Kurzbefehl kopiert die Tageswerte
+// als Text in die Zwischenablage. Hier wird dieser Text gelesen und eingetragen.
+
+export const GARMIN = {
+  steps: { label: "Schritte", unit: "Schritte", words: "schritte|steps", whole: true, max: 200000 },
+  km: { label: "km", unit: "km", words: "kilometer|km|distanz", whole: false, max: 1000 },
+  kcal: { label: "kcal", unit: "kcal", words: "kalorien|kcal|aktivitätsenergie", whole: true, max: 20000 },
+};
+const MONTH_NAMES = ["januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"];
+
+function readDate(text) {
+  const key = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+  let m = text.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return key(m[1], m[2], m[3]);
+  m = text.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (m) return key(m[3], m[2], m[1]);
+  m = text.match(/(\d{1,2})\. ?([a-zä]+) (\d{4})/);
+  return m ? key(m[3], MONTH_NAMES.indexOf(m[2]) + 1, m[1]) : null;
+}
+
+function readNumber(text, { whole, max }) {
+  const grouped = Number(text.replace(/[.,]/g, ""));
+  // "8.432" Schritte sind achttausend, "6.234" km dagegen gut sechs.
+  if (whole && /^\d{1,3}([.,]\d{3})+$/.test(text) && grouped <= max) return grouped;
+  const n = Number(text.replace(",", "."));
+  return whole ? Math.round(n) : Math.round(n * 100) / 100;
+}
+
+/** Liest den Text des Kurzbefehls. Ergibt { date, values } oder wirft mit einer Meldung für die Oberfläche. */
+export function parseGarmin(text, today) {
+  const t = String(text).normalize("NFC").toLowerCase().replace(/[\u00a0\u202f]/g, " ");
+  const values = {};
+  for (const [kind, g] of Object.entries(GARMIN)) {
+    const m = t.match(new RegExp(`^[ \\t]*(?:${g.words})[ \\t]*:?[ \\t]*(\\d[\\d.,]*)`, "m"));
+    if (!m) continue;
+    const n = readNumber(m[1], g);
+    if (n >= 0 && n <= g.max) values[kind] = n;
+  }
+  if (!Object.keys(values).length) throw new Error("In der Zwischenablage stehen keine Garmin-Werte. Starte zuerst den Kurzbefehl.");
+  const date = readDate(t);
+  if (!isKey(date)) throw new Error("Im Text fehlt das Datum. Ergänze es im Kurzbefehl.");
+  if (date > today) throw new Error("Das Datum im Text liegt in der Zukunft.");
+  return { date, values };
+}
+
+export const garminTasks = (state, key) => tasksOn(state, key).filter((t) => t.rev.garmin);
+
+/** Trägt die Werte ein und gibt die Zahl der Aufgaben mit passendem Wert zurück.
+ *  Senkt nie einen Stand und nimmt nie einen Haken weg. */
+export function applyGarmin(state, { date, values }) {
+  let count = 0;
+  for (const { id, rev, value } of garminTasks(state, date)) {
+    const n = values[rev.garmin.kind];
+    if (n === undefined) continue;
+    count += 1;
+    if (rev.type === "count") setValue(state, date, id, Math.max(Number(value) || 0, n));
+    else if (n >= rev.garmin.min) setValue(state, date, id, true);
+  }
+  return count;
+}
+
 // ---------- 2027 Challenge ----------
 
 export function targetOn(plans, key) {
@@ -257,6 +319,13 @@ function cleanRepeat(raw) {
   return { kind: "daily" };
 }
 
+function cleanGarmin(raw, type) {
+  const { kind, min } = obj(raw);
+  if (!Object.hasOwn(GARMIN, String(kind))) return {};
+  if (type === "count") return { garmin: { kind } };
+  return num(min, [0.01, 1e6], null) ? { garmin: { kind, min } } : {};
+}
+
 /** Prüft eingelesene Daten und baut daraus einen sauberen Zustand. Wirft bei fremden Dateien. */
 export function normalize(raw) {
   if (obj(raw).app !== "taeglich" || !Array.isArray(raw.tasks) || !raw.challenge) throw new Error("Das ist keine Sicherung dieser App.");
@@ -275,6 +344,7 @@ export function normalize(raw) {
       target: num(r.target, [0.01, 1e6], null),
       step: num(r.step, [0.01, 1e6], 1),
       repeat: cleanRepeat(r.repeat),
+      ...cleanGarmin(r.garmin, r.type),
       ...(r.off ? { off: true } : {}),
     })).sort(byFrom);
     if (!revs.length) continue;

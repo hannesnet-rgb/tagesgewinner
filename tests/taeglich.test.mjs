@@ -131,3 +131,35 @@ test("Sicherung übersteht den Rundlauf, fremde und kaputte Daten nicht", () => 
   copy.challenge.log.pull["2027-01-02"] = "x";
   assert.deepEqual(L.normalize(copy), s);
 });
+
+test("Garmin-Text: Datumsformen, Tausenderpunkte und Kommazahlen", () => {
+  const today = "2027-01-02";
+  const values = { steps: 8432, km: 6.23, kcal: 540 };
+  for (const text of [
+    "Datum 2027-01-02T14:05:00+01:00\nSchritte 8432\nKilometer 6.2345\nKalorien 540",
+    "Datum 02.01.2027, 14:05\nSchritte: 8.432\nKilometer: 6,2345\nKalorien: 540,1",
+    "Datum 2. Januar 2027 um 14:05\r\nSchritte 8,432\r\nKilometer 6,234 km\r\nKalorien 540.123 kcal",
+  ]) assert.deepEqual(L.parseGarmin(text, today), { date: today, values });
+  assert.throws(() => L.parseGarmin("Einkaufsliste", today), /keine Garmin-Werte/);
+  assert.throws(() => L.parseGarmin("Datum\nSchritte 5", today), /Datum/);
+  assert.throws(() => L.parseGarmin("Datum 2027-01-03\nSchritte 5", today), /Zukunft/);
+  // Leere Summe darf nicht die Zahl der nächsten Zeile nehmen.
+  assert.deepEqual(L.parseGarmin("Datum 2027-01-02\nSchritte \nKalorien 30", today).values, { kcal: 30 });
+});
+
+test("Garmin-Werte haken ab, senken aber nichts", () => {
+  const day = "2027-01-02", s = empty(day);
+  const check = L.addTask(s, fields({ garmin: { kind: "kcal", min: 400 } }), day);
+  const count = L.addTask(s, fields({ type: "count", target: 10000, garmin: { kind: "steps" } }), day);
+  const other = L.addTask(s, fields(), day);
+  const put = (values) => L.applyGarmin(s, { date: day, values });
+  assert.equal(put({ kcal: 399, steps: 9000 }), 2);
+  assert.deepEqual(s.days[day].values, { [count.id]: 9000 });
+  put({ kcal: 400, steps: 10001 });
+  put({ kcal: 10, steps: 50 });
+  assert.deepEqual(s.days[day].values, { [check.id]: true, [count.id]: 10001 });
+  assert.equal(s.days[day].values[other.id], undefined);
+  assert.deepEqual(L.normalize(JSON.parse(JSON.stringify(s))), s);
+  s.tasks[0].revs[0].garmin = { kind: "toString", min: 1 };
+  assert.equal(L.normalize(s).tasks[0].revs[0].garmin, undefined);
+});

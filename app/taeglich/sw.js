@@ -2,7 +2,7 @@
 
 // Die App startet immer aus dem Speicher, auch ohne Netz.
 // Nach jeder Änderung an den Dateien VERSION erhöhen, sonst bleibt die alte Fassung auf dem iPhone.
-const VERSION = 1;
+const VERSION = 2;
 const CACHE = `taeglich-v${VERSION}`;
 const FILES = [
   "./", "styles.css", "app.js", "logic.js", "manifest.json",

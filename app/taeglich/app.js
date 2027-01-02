@@ -4,6 +4,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const STORE = "taeglich.daten";
 const MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MON = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+const SHORTCUT = `shortcuts://run-shortcut?name=${encodeURIComponent("Garmin für Täglich")}`;
 const WD = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 
@@ -178,7 +179,10 @@ function viewToday() {
     </div>
   </div>
   ${info.list.map((t) => taskCard(t, key > today)).join("") || emptyList(key)}
-  ${key > today && info.total ? `<p class="muted small" style="padding:14px 6px 0">Abhaken geht, sobald der Tag da ist.</p>` : ""}`;
+  ${key > today && info.total ? `<p class="muted small" style="padding:14px 6px 0">Abhaken geht, sobald der Tag da ist.</p>` : ""}
+  ${key <= today && L.garminTasks(state, key).length ? `<section class="card glass" aria-label="Garmin"><h2>Garmin</h2>
+    <p class="muted small" style="margin-top:4px">Erst abrufen, dann zurück in die App und einfügen.</p>
+    <div class="two" style="margin-top:14px"><a class="pill wide" href="${SHORTCUT}" data-key="garmin-run">Abrufen</a><button type="button" class="pill wide" data-act="garmin-paste" data-key="garmin-paste">Einfügen</button></div></section>` : ""}`;
 }
 
 function emptyList(key) {
@@ -442,6 +446,7 @@ function taskSheet(id) {
     days: rev?.repeat.days ?? [1, 2, 3, 4, 5],
     name: rev?.name ?? "", note: rev?.note ?? "",
     target: rev?.target ? fmtInput(rev.target) : "", step: fmtInput(rev && rev.type === "count" ? rev.step : 10),
+    garmin: rev?.garmin?.kind ?? "", min: rev?.garmin?.min ? fmtInput(rev.garmin.min) : "",
     date: rev?.repeat.date ?? (ui.tab === "today" ? ui.day : today),
   };
   drawTaskSheet();
@@ -457,6 +462,8 @@ function drawTaskSheet() {
     ${d.type === "count" ? `<div class="cols">
       <label class="field"><span>Zielzahl (optional)</span><input name="target" inputmode="decimal" value="${esc(d.target)}" placeholder="z. B. 50" autocomplete="off"></label>
       <label class="field"><span>Knopf zählt +</span><input name="step" inputmode="decimal" value="${esc(d.step)}" autocomplete="off"></label></div>` : ""}
+    <div class="field"><span>Automatisch aus Garmin</span>${seg("garmin", d.garmin, [["", "Aus"], ...Object.entries(L.GARMIN).map(([k, g]) => [k, g.label])])}</div>
+    ${d.garmin && d.type === "check" ? `<label class="field"><span>Abhaken ab (${L.GARMIN[d.garmin].unit})</span><input name="min" inputmode="decimal" value="${esc(d.min)}" placeholder="z. B. ${{ steps: "10000", km: "5", kcal: "400" }[d.garmin]}" autocomplete="off"></label>` : ""}
     <div class="field"><span>Wiederholung</span>${seg("kind", d.kind, [["daily", "Täglich"], ["weekdays", "Wochentage"], ["once", "Einmalig"]])}</div>
     ${d.kind === "weekdays" ? `<div class="days">${WD.map((w, i) => `<button type="button" data-act="draft-day" data-day="${i + 1}" aria-pressed="${d.days.includes(i + 1)}" aria-label="${WEEKDAYS[i]}">${w}</button>`).join("")}</div>` : ""}
     ${d.kind === "once" ? `<label class="field"><span>Datum</span><input type="date" name="date" value="${esc(d.date)}"></label>` : ""}
@@ -479,6 +486,11 @@ function submitTask() {
     if (target !== null && !(target > 0 && target <= 1e6)) return fail("Die Zielzahl muss größer als 0 sein.");
     if (!(step > 0 && step <= 1e6)) return fail("Der Knopf muss mindestens 0,01 zählen.");
   }
+  let garmin = d.garmin ? { kind: d.garmin } : null;
+  if (garmin && d.type === "check") {
+    garmin.min = parseNum(d.min);
+    if (!(garmin.min > 0 && garmin.min <= 1e6)) return fail("Ab welchem Garmin-Wert soll abgehakt werden?");
+  }
   let repeat = { kind: "daily" };
   if (d.kind === "weekdays") {
     if (!d.days.length) return fail("Wähle mindestens einen Wochentag.");
@@ -490,7 +502,7 @@ function submitTask() {
     if (d.id && d.date < today && d.date !== old) return fail("Das neue Datum darf nicht in der Vergangenheit liegen.");
     repeat = { kind: "once", date: d.date };
   }
-  const fields = { name, note: d.note.trim(), type: d.type, target, step, repeat };
+  const fields = { name, note: d.note.trim(), type: d.type, target, step, repeat, ...(garmin && { garmin }) };
   closeSheet();
   change(() => (d.id ? L.editTask(state, d.id, fields, today) : L.addTask(state, fields, today)));
   const visible = L.tasksOn(state, ui.day).some((t) => t.rev.name === name);
@@ -583,10 +595,58 @@ const savedTheme = () => { try { return localStorage.getItem("taeglich.theme"); 
 function settingsSheet() {
   openSheet("Einstellungen", `
     <h3>Aussehen</h3><div style="margin-top:10px">${`<div class="seg" role="group">${[["", "Automatisch"], ["light", "Hell"], ["dark", "Dunkel"]].map(([v, l]) => `<button type="button" data-act="set-theme" data-value="${v}" aria-pressed="${(savedTheme() ?? "") === v}">${l}</button>`).join("")}</div>`}</div>
+    <h3>Garmin</h3>
+    <p class="muted small" style="margin-top:6px">Schritte, Kilometer und Kalorien deiner Uhr können Aufgaben abhaken.</p>
+    <div class="actions" style="margin-top:14px"><button type="button" class="pill wide" data-act="garmin-help">So richtest du es ein</button></div>
     <h3>Sicherung</h3>
     <p class="muted small" style="margin-top:6px">Deine Daten liegen nur auf diesem Gerät. Die Datei enthält Abhakliste und Challenge. ${state.lastExport ? `Zuletzt gesichert am ${longDate(state.lastExport)} ${state.lastExport.slice(0, 4)}.` : "Bisher nicht gesichert."}</p>
     <div class="actions" style="margin-top:14px"><button type="button" class="pill wide solid" data-act="export">Daten sichern</button><button type="button" class="pill wide" data-act="import">Sicherung einlesen</button></div>
     <p class="error" role="alert"></p>`);
+}
+
+// Garmin
+
+function garminHelp() {
+  openSheet("Garmin einrichten", `<ol class="steps">
+    <li>In Garmin Connect die Verbindung zu Apple Health einschalten und Schritte, Distanz und Aktivitätsenergie erlauben.</li>
+    <li>In der App Kurzbefehle einen neuen Kurzbefehl mit genau diesem Namen anlegen: <b>Garmin für Täglich</b></li>
+    <li>Die Aktion zum Suchen von Health-Messungen hinzufügen (nach „Health“ suchen). Typ: Schritte. Filter: Startdatum ist heute, Quelle ist Connect. Ohne den Filter für die Quelle zählt das iPhone seine eigenen Schritte dazu.</li>
+    <li>Darunter „Statistik berechnen“ mit „Summe“.</li>
+    <li>Beides wiederholen für „Strecke Gehen und Laufen“ in km und für „Aktivitätsenergie“ in kcal. Was du nicht brauchst, lässt du weg.</li>
+    <li>Die Aktion „Text“ hinzufügen. Die Wörter tippst du, Datum und Summen setzt du als Variablen ein:
+      <pre>Datum [Aktuelles Datum]\nSchritte [Summe]\nKilometer [Summe]\nKalorien [Summe]</pre></li>
+    <li>Zum Schluss „In Zwischenablage kopieren“.</li>
+    <li>Hier in der App eine Aufgabe bearbeiten und unter „Automatisch aus Garmin“ einen Wert wählen. Danach stehen unter der Liste die Knöpfe „Abrufen“ und „Einfügen“.</li></ol>
+    <p class="muted small" style="margin-top:16px">Die Namen der Aktionen können je nach iOS-Version etwas anders lauten. Die Werte bleiben auf deinem iPhone.</p>`);
+}
+
+function garminSheet() {
+  openSheet("Garmin-Werte einfügen", `<form data-form="garmin" novalidate>
+    <label class="field"><span>Text aus dem Kurzbefehl</span><textarea name="text" rows="5" autocomplete="off"></textarea></label>
+    <p class="error" role="alert"></p>
+    <div class="actions"><button type="submit" class="pill wide solid">Übernehmen</button><button type="button" class="pill wide" data-act="garmin-help">Anleitung</button></div></form>`);
+}
+
+async function pasteGarmin() {
+  let text;
+  // Das iPhone fragt hier mit einer kleinen „Einsetzen“-Blase nach.
+  try { text = await navigator.clipboard.readText(); } catch { return garminSheet(); }
+  try { takeGarmin(text); } catch (error) { garminSheet(); fail(error.message); }
+}
+
+function takeGarmin(text) {
+  const data = L.parseGarmin(text, today);
+  if (!L.garminTasks(state, data.date).some((t) => data.values[t.rev.garmin.kind] !== undefined)) {
+    throw new Error(`Am ${longDate(data.date)} passt keine Aufgabe zu diesen Werten.`);
+  }
+  closeSheet();
+  ui.day = data.date;
+  const list = Object.entries(data.values).map(([kind, n]) => `${fmt(n)} ${L.GARMIN[kind].unit}`).join(", ");
+  change(() => L.applyGarmin(state, data), list);
+}
+
+function submitGarmin() {
+  try { takeGarmin($("[name=text]", sheet).value); } catch (error) { fail(error.message); }
 }
 
 async function exportData() {
@@ -687,6 +747,9 @@ const actions = {
   month({ month }) { ui.month = Number(month); render(); },
   plan: planSheet,
 
+  "garmin-help": garminHelp,
+  "garmin-paste": pasteGarmin,
+
   export: exportData,
   import() { $("#import-file").click(); },
   "import-ok"() { closeSheet(); change(() => { state = incoming; }, "Sicherung eingelesen"); },
@@ -719,7 +782,7 @@ document.addEventListener("keydown", (event) => {
 });
 document.addEventListener("submit", (event) => {
   event.preventDefault();
-  ({ task: submitTask, count: submitCount, plan: submitPlan })[event.target.dataset.form]?.();
+  ({ task: submitTask, count: submitCount, plan: submitPlan, garmin: submitGarmin })[event.target.dataset.form]?.();
 });
 sheet.addEventListener("input", () => { if ($("[data-form=plan]", sheet)) { keepDraft(); previewPlan(); } });
 document.addEventListener("toggle", (event) => { if (event.target.id === "month-table") ui.table = event.target.open; }, true);
